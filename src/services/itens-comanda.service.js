@@ -1,12 +1,13 @@
 import api from "@/lib/api";
+import { gerarIdempotencyKey } from '@/lib/public-session.mjs';
 
 export async function listarItensComanda(comandaId) {
     const response = await api.get(`/itens-comanda/comanda/${comandaId}`);
     return response.data;
 }
 
-export async function adicionarItemComanda({ comanda_id, produto_id, quantidade, observacao }) {
-    const response = await api.post("/itens-comanda/admin", { comanda_id, produto_id, quantidade, observacao, origem: "Garçom" });
+export async function adicionarItemComanda({ comanda_id, produto_id, quantidade, observacao, idempotency_key = gerarIdempotencyKey() }) {
+    const response = await api.post("/itens-comanda/admin", { comanda_id, produto_id, quantidade, observacao, idempotency_key });
     return response.data;
 }
 

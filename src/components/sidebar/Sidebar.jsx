@@ -3,7 +3,7 @@
 import { useState } from "react";
 import {
     LayoutDashboard, ClipboardList, ChefHat, Utensils,
-    Tags, Package, Users, Settings, X, ChevronLeft, ChevronRight, ShoppingCart
+    Tags, Package, Users, Settings, X, ChevronLeft, ChevronRight, ShoppingCart, Truck
 } from "lucide-react";
 import ItemSidebar from "./ItemSidebar.jsx";
 import Can from "../ui/can/Can.jsx";
@@ -23,6 +23,7 @@ export default function Sidebar({ isOpen, fecharMenu, onVendaRapida }) {
         { label: "Categorias", href: "/admin/categorias", icon: Tags, permissao: "categorias_alimentos.listar" },
         { label: "Mesas", href: "/admin/mesas", icon: Package, permissao: "mesas.listar" },
         // { label: "Relatórios", href: "/admin/relatorios", icon: Package, permissao: "relatorios.vendas" },
+        { label: "Fornecedores", href: "/admin/fornecedores", icon: Truck, permissao: "fornecedores.listar" },
         { label: "Usuários", href: "/admin/usuarios", icon: Users, permissao: "usuarios.listar" },
         { label: "Configurações", href: "/admin/configuracoes", icon: Settings, permissao: "loja.configurar" },
     ];

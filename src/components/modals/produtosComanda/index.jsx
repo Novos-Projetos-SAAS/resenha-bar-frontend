@@ -61,7 +61,7 @@ function CarrinhoComanda({ aberto, onFechar, comandaId, usuarioId, statusComanda
             try {
                 setLoading(true);
                 setErroBusca("");
-                const response = await listarProdutos({ pagina, termo, ativo: "ativos", limite: 10, somenteComPreco: true });
+                const response = await listarProdutos({ pagina, termo, ativo: "ativos", limite: 10, somenteComPreco: true, somenteDisponiveis: true });
                 if (!ativo) return;
                 setProdutos((response?.data?.produtos || []).filter(produto => Number(produto.preco) > 0));
                 setPaginacao(response?.data?.paginacao || { total_paginas: 1 });

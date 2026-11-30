@@ -10,8 +10,8 @@ export async function adicionarItemComanda({ comanda_id, produto_id, quantidade,
     return response.data;
 }
 
-export async function removerItemComanda(itemId) {
-    const response = await api.delete(`/itens-comanda/${itemId}`);
+export async function removerItemComanda(itemId, reposicao = {}) {
+    const response = await api.delete(`/itens-comanda/${itemId}`, { data: reposicao });
     return response.data;
 }
 

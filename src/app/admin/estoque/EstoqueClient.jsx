@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import { listarMercadorias, resumoEstoque, opcoesEstoque, salvarMercadoria, statusMercadoria, salvarCategoriaEstoque, statusCategoriaEstoque } from '@/services/estoque.service';
 import { unidadesEstoque, formularioMercadoria, payloadMercadoria, formatarQuantidade } from '@/lib/estoque-cadastro.mjs';
@@ -16,7 +15,6 @@ const decimal = (valor, casas) => valor === '' || new RegExp('^\\d+(?:[.,]\\d{0,
 export default function EstoqueClient() {
     const { hasPermission } = useAuth();
     const podeConfigurar = hasPermission('estoque.configurar');
-    const podeMovimentar = ['estoque.entrada','estoque.saida','estoque.ajustar','estoque.historico'].some(p => hasPermission(p));
     const podeHistorico = hasPermission('estoque.historico');
     const podeMovimentar = ['estoque.entrada','estoque.saida','estoque.ajustar'].some(p => hasPermission(p));
     const [filtros, setFiltros] = useState(filtroInicial);
@@ -123,7 +121,6 @@ export default function EstoqueClient() {
             <header className={styles.header}>
                 <div><h1>Estoque</h1><p>Mercadorias, insumos e níveis de reposição.</p></div>
                 <Link href="/admin/estoque/fichas">Embalagens e fichas técnicas</Link>
-                {podeMovimentar && <Link href="/admin/estoque/movimentacoes">Movimentações e histórico</Link>}
                 {podeConfigurar && <div className={styles.actions}>
                     <button className={styles.secondary} disabled={ocupado} aria-expanded={categoriasAbertas} onClick={() => setCategoriasAbertas(v => !v)}>Categorias de estoque</button>
                     <button className={styles.primary} disabled={ocupado || !!erroOpcoes} onClick={e => abrirForm(null, e.currentTarget)}>Nova mercadoria</button>

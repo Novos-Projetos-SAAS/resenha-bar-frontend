@@ -2,8 +2,9 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
-import { listarMercadorias, opcoesEstoque, registrarMovimentacao, listarMovimentacoes, detalharOperacao } from '@/services/estoque.service';
+import { listarMercadorias, opcoesEstoque, registrarMovimentacao, listarMovimentacoes, detalharOperacao, listarEmbalagens } from '@/services/estoque.service';
 import { tiposManuais, tiposHistorico, origens, montarMovimentacao, chaveNova, formatarData } from '@/lib/estoque-movimentacoes.mjs';
+import { converterEmbalagens } from '@/lib/estoque-fichas.mjs';
 import { formatarQuantidade } from '@/lib/estoque-cadastro.mjs';
 import styles from '../Estoque.module.css';
 
@@ -80,8 +81,12 @@ export default function MovimentacoesClient({ itemInicial = '' }) {
         return ()=>c.abort();
     },[idDetalhe,podeHistorico]);
     function editar(k,v) {setForm(f=>({...f,[k]:v}));}
-    function incluir(i) {
-        setForm(f=>f.itens.some(x=>x.id===i.id)||f.itens.length>=200?f:{...f,itens:[...f.itens,{id:i.id,nome:i.nome,unidade:i.unidade,saldo:i.saldo,quantidade:'',direcao:'entrada'}]});
+    async function incluir(i) {
+        setForm(f=>f.itens.some(x=>x.id===i.id)||f.itens.length>=200?f:{...f,itens:[...f.itens,{id:i.id,nome:i.nome,unidade:i.unidade,saldo:i.saldo,quantidade:'',direcao:'entrada',embalagens:[],embalagem_id:''}]});
+        try {
+            const embalagens=(await listarEmbalagens(i.id)).filter(b=>b.ativo);
+            setForm(f=>({...f,itens:f.itens.map(x=>x.id===i.id?{...x,embalagens}:x)}));
+        } catch(e){setErroBusca('Não foi possível consultar embalagens. Utilize a unidade base. '+erro(e));}
     }
     function editarLinha(id,k,v) {setForm(f=>({...f,itens:f.itens.map(i=>i.id===id?{...i,[k]:v}:i)}));}
     async function enviar(payload) {
@@ -136,7 +141,9 @@ export default function MovimentacoesClient({ itemInicial = '' }) {
                 <h3>Mercadorias selecionadas ({form.itens.length})</h3>
                 {form.itens.map(i=><fieldset className={styles.fields} key={i.id} disabled={ocupado}><div><strong>{i.nome}</strong><p>Saldo consultado: {formatarQuantidade(i.saldo)} {i.unidade}</p></div>
                     {form.tipo==='AJUSTE'&&<label>Direção<select value={i.direcao} onChange={e=>editarLinha(i.id,'direcao',e.target.value)}><option value="entrada">Adicionar</option><option value="saida">Retirar</option></select></label>}
-                    <label>Quantidade ({i.unidade})<input required inputMode="decimal" maxLength={16} value={i.quantidade} onChange={e=>editarLinha(i.id,'quantidade',e.target.value)}/></label>
+                    {i.embalagens?.length>0&&<label>Forma de lançamento<select value={i.embalagem_id||''} onChange={e=>setForm(f=>({...f,itens:f.itens.map(x=>x.id===i.id?{...x,embalagem_id:e.target.value,quantidade:''}:x)}))}><option value="">Unidade base ({i.unidade})</option>{i.embalagens.map(b=><option key={b.id} value={b.id}>{b.nome} ({formatarQuantidade(b.fator)} {i.unidade})</option>)}</select></label>}
+                    <label>Quantidade ({i.embalagem_id?'embalagens':i.unidade})<input required inputMode={i.embalagem_id?'numeric':'decimal'} maxLength={16} value={i.quantidade} onChange={e=>editarLinha(i.id,'quantidade',e.target.value)}/></label>
+                    {i.embalagem_id&&i.quantidade&&<small>{(()=>{try{const b=i.embalagens.find(b=>String(b.id)===i.embalagem_id);return 'Total: '+formatarQuantidade(converterEmbalagens(i.quantidade,b.fator))+' '+i.unidade;}catch{return 'Informe um número inteiro positivo de embalagens.';}})()}</small>}
                     <button type="button" className={styles.secondary} onClick={()=>setForm(f=>({...f,itens:f.itens.filter(x=>x.id!==i.id)}))}>Remover</button></fieldset>)}
                 <button className={styles.primary} disabled={ocupado||!pronto||!form.itens.length}>{ocupado?'Registrando...':'Confirmar movimentação'}</button>
             </>}

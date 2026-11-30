@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { gerarIdempotencyKey } from "@/lib/public-session.mjs";
 import { CreditCard, Loader2, Plus, Trash2, XCircle } from "lucide-react";
 import Swal from "sweetalert2";
 import { confirmarReposicao } from "@/lib/confirmar-reposicao";
@@ -26,6 +27,8 @@ export default function ComandaMesa({ comanda, onAtualizar }) {
     const [observacao, setObservacao] = useState("");
     const [loading, setLoading] = useState(true);
     const [actionLoading, setActionLoading] = useState(false);
+    const tentativaInclusao = useRef(null);
+    const lockInclusao = useRef(false);
 
     const podeAdicionar = hasPermission("itens_comanda.adicionar") && hasPermission("alimentos.listar");
     const podeRemover = hasPermission("itens_comanda.remover");
@@ -71,6 +74,7 @@ export default function ComandaMesa({ comanda, onAtualizar }) {
 
     const handleAdicionar = async (event) => {
         event.preventDefault();
+        if (lockInclusao.current || actionLoading) return;
 
         const produto = Number(produtoId);
         const qtd = Number(quantidade);
@@ -79,10 +83,14 @@ export default function ComandaMesa({ comanda, onAtualizar }) {
             return Swal.fire({ title: "Dados inválidos", text: "Selecione um produto e informe uma quantidade válida.", icon: "warning", confirmButtonColor: "var(--brand-orange)" });
         }
 
+        const dados = {comanda_id:comanda.id,produto_id:produto,quantidade:qtd,observacao:observacao.trim()||null};
+        const assinatura = JSON.stringify(dados);
+        if (tentativaInclusao.current?.assinatura !== assinatura) tentativaInclusao.current={assinatura,chave:gerarIdempotencyKey()};
+        lockInclusao.current=true;
         try {
             setActionLoading(true);
-
-            await adicionarItemComanda({ comanda_id: comanda.id, produto_id: produto, quantidade: qtd, observacao: observacao.trim() || null });
+            await adicionarItemComanda({...dados,idempotency_key:tentativaInclusao.current.chave});
+            tentativaInclusao.current=null;
 
             setProdutoId("");
             setQuantidade(1);
@@ -94,6 +102,7 @@ export default function ComandaMesa({ comanda, onAtualizar }) {
         } catch (error) {
             await Swal.fire({ title: "Não foi possível adicionar", text: error.response?.data?.message || "Erro ao adicionar produto.", icon: "error", confirmButtonColor: "var(--brand-red)" });
         } finally {
+            lockInclusao.current=false;
             setActionLoading(false);
         }
     };

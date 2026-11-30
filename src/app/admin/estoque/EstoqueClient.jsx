@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import { listarMercadorias, resumoEstoque, opcoesEstoque, salvarMercadoria, statusMercadoria, salvarCategoriaEstoque, statusCategoriaEstoque } from '@/services/estoque.service';
 import { unidadesEstoque, formularioMercadoria, payloadMercadoria, formatarQuantidade } from '@/lib/estoque-cadastro.mjs';
@@ -14,6 +15,8 @@ const decimal = (valor, casas) => valor === '' || new RegExp('^\\d+(?:[.,]\\d{0,
 export default function EstoqueClient() {
     const { hasPermission } = useAuth();
     const podeConfigurar = hasPermission('estoque.configurar');
+    const podeHistorico = hasPermission('estoque.historico');
+    const podeMovimentar = ['estoque.entrada','estoque.saida','estoque.ajustar'].some(p => hasPermission(p));
     const [filtros, setFiltros] = useState(filtroInicial);
     const [termo, setTermo] = useState('');
     const [revisao, setRevisao] = useState(0);
@@ -122,6 +125,7 @@ export default function EstoqueClient() {
                     <button className={styles.primary} disabled={ocupado || !!erroOpcoes} onClick={e => abrirForm(null, e.currentTarget)}>Nova mercadoria</button>
                 </div>}
             </header>
+            {(podeHistorico || podeMovimentar) && <div className={styles.actions}><Link href="/admin/estoque/movimentacoes">{podeMovimentar ? 'Registrar entrada, saída ou ajuste' : 'Histórico de movimentações'}</Link></div>}
             <div className={styles.cards} aria-label="Resumo das mercadorias ativas">
                 {[['total','Mercadorias ativas',''],['adequado','Estoque adequado','ADEQUADO'],['baixo','Estoque baixo','BAIXO'],['esgotado','Sem estoque','ESGOTADO']].map(([k,t,s]) =>
                     <button key={k} type="button" className={styles.metric} aria-pressed={filtros.situacao === s && filtros.ativo === 'true'} onClick={() => { setCarregando(true); setErroLista(''); setFiltros(f => ({ ...f, ativo: 'true', situacao: s, pagina: 1 })); }}>
@@ -172,7 +176,7 @@ export default function EstoqueClient() {
                 {carregando ? <p role="status">Carregando mercadorias...</p> : !itens.length ? <p>Nenhuma mercadoria encontrada.</p> :
                     <div className={styles.tableWrap}><table><thead><tr><th>Mercadoria</th><th>Saldo</th><th>Mínimo</th><th>Ideal</th><th>Situação</th>{podeConfigurar && <th>Ações</th>}</tr></thead>
                         <tbody>{itens.map(i => <tr key={i.id}>
-                            <td><strong>{i.nome}</strong><small>{i.categoria_nome || 'Sem categoria'}{i.codigo ? ' · ' + i.codigo : ''}</small>{i.fornecedor_nome && <small>{i.fornecedor_nome}</small>}</td>
+                            <td><strong>{i.nome}</strong><small>{i.categoria_nome || 'Sem categoria'}{i.codigo ? ' · ' + i.codigo : ''}</small>{i.fornecedor_nome && <small>{i.fornecedor_nome}</small>}{podeHistorico && <small><Link href={'/admin/estoque/movimentacoes?item=' + i.id}>Ver histórico</Link></small>}</td>
                             <td>{formatarQuantidade(i.saldo)} {i.unidade}</td><td>{formatarQuantidade(i.estoque_minimo)}</td><td>{formatarQuantidade(i.estoque_ideal)}</td>
                             <td><span className={styles[i.situacao.toLowerCase()]}>{rotulos[i.situacao]}</span>{!i.ativo && <small>Inativo</small>}</td>
                             {podeConfigurar && <td><div className={styles.actions}><button className={styles.secondary} disabled={ocupado || !!erroOpcoes} onClick={e => abrirForm(i,e.currentTarget)}>Editar</button><button className={styles.secondary} disabled={ocupado} onClick={() => mudarStatus(i)}>{i.ativo ? 'Inativar' : 'Reativar'}</button></div></td>}

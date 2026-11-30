@@ -61,6 +61,12 @@ export default function FichasClient(){
         listarEmbalagens(mercadoria.id,c.signal).then(d=>{if(!c.signal.aborted)setEmbalagens(d);}).catch(e=>{if(!c.signal.aborted)setErro(mensagem(e));});
         return ()=>c.abort();
     },[mercadoria,revisao]);
+    function mudarAba(proxima){
+        if(proxima===aba||ocupado)return;
+        if(alterado&&!window.confirm('Descartar alterações não salvas da ficha?'))return;
+        if(alterado){setProduto(null);setFicha(null);setAlterado(false);}
+        setErro('');setAviso('');setAba(proxima);
+    }
     function escolherProduto(p){
         if(ocupado||(alterado&&!window.confirm('Descartar alterações não salvas da ficha?')))return;
         setProduto(p);setFicha(null);setAlterado(false);setErro('');setAviso('');
@@ -90,8 +96,8 @@ export default function FichasClient(){
     return <section className={styles.container}>
         <header className={styles.header}><div><h1>Embalagens e fichas técnicas</h1><p>Configure unidades de compra e consumo por produto vendido.</p></div><Link href="/admin/estoque">Voltar ao estoque</Link></header>
         <nav className={styles.actions} aria-label="Configuração de estoque">
-            <button className={aba==='fichas'?styles.primary:styles.secondary} aria-pressed={aba==='fichas'} disabled={ocupado} onClick={()=>setAba('fichas')}>Fichas técnicas</button>
-            <button className={aba==='embalagens'?styles.primary:styles.secondary} aria-pressed={aba==='embalagens'} disabled={ocupado} onClick={()=>setAba('embalagens')}>Embalagens</button>
+            <button className={aba==='fichas'?styles.primary:styles.secondary} aria-pressed={aba==='fichas'} disabled={ocupado} onClick={()=>mudarAba('fichas')}>Fichas técnicas</button>
+            <button className={aba==='embalagens'?styles.primary:styles.secondary} aria-pressed={aba==='embalagens'} disabled={ocupado} onClick={()=>mudarAba('embalagens')}>Embalagens</button>
         </nav>
         {erro&&<p role="alert" className={styles.error}>{erro}</p>}{aviso&&<p role="status">{aviso}</p>}
         {aba==='fichas'?<>

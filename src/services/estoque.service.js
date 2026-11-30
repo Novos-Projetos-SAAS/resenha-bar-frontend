@@ -29,3 +29,16 @@ export async function statusCategoriaEstoque(id, ativo) {
     const { data } = await api.patch(base + '/categorias/' + id + '/status', { ativo });
     return data.data.categoria;
 }
+
+export async function registrarMovimentacao(dados) {
+    const { data } = await api.post(base + '/movimentacoes', dados);
+    return data.data;
+}
+export async function listarMovimentacoes(params, signal) {
+    const { data } = await api.get(base + '/movimentacoes', { params, signal });
+    return data.data;
+}
+export async function detalharOperacao(id, signal) {
+    const { data } = await api.get(base + '/operacoes/' + id, { signal });
+    return data.data;
+}

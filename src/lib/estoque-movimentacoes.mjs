@@ -1,3 +1,4 @@
+import { converterEmbalagens } from './estoque-fichas.mjs';
 export const tiposManuais = {
     INICIAL: ['Estoque inicial','estoque.entrada',1], COMPRA: ['Compra / recebimento','estoque.entrada',1],
     PERDA: ['Perda / quebra','estoque.saida',-1], VENCIMENTO: ['Vencimento','estoque.saida',-1],
@@ -13,7 +14,9 @@ export function montarMovimentacao(form, chave) {
     if (tiposManuais[tipo][2] <= 0 && !form.motivo.trim()) throw new Error('Informe o motivo.');
     if (form.origem_referencia.trim() && !form.origem_tipo) throw new Error('Selecione a origem do documento.');
     const itens = form.itens.map(i => {
-        const q = String(i.quantidade).trim().replace(',','.');
+        const embalagem = i.embalagem_id ? i.embalagens?.find(b=>String(b.id)===String(i.embalagem_id) && b.ativo) : null;
+        if(i.embalagem_id&&!embalagem)throw new Error('Embalagem não disponível.');
+        const q = embalagem ? converterEmbalagens(i.quantidade,embalagem.fator) : String(i.quantidade).trim().replace(',','.');
         if (!/^\d{1,12}(?:\.\d{1,3})?$/.test(q) || !/[1-9]/.test(q) || (i.unidade === 'UN' && q.includes('.') && /[1-9]/.test(q.split('.')[1]))) throw new Error('Quantidade inválida para ' + i.nome + '.');
         const sinal = tiposManuais[tipo][2] || (i.direcao === 'saida' ? -1 : 1);
         return { item_estoque_id: i.id, quantidade: (sinal < 0 ? '-' : '') + q };

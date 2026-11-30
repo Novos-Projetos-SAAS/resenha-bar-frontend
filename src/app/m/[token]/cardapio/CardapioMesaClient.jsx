@@ -95,11 +95,13 @@ export default function CardapioMesaClient() {
         try {
             if (silencioso) setAtualizando(true);
 
-            const [pedidosAtualizados, resumoAtualizado] = await Promise.all([
+            const [pedidosAtualizados, resumoAtualizado, cardapioAtualizado] = await Promise.all([
                 obterMeusPedidos(),
-                obterResumoComanda()
+                obterResumoComanda(),
+                obterCardapioPublico()
             ]);
 
+            setCardapio(cardapioAtualizado);
             setPedidos(pedidosAtualizados);
             setResumo(resumoAtualizado);
 
@@ -301,6 +303,7 @@ export default function CardapioMesaClient() {
                     text: mensagemErro(error),
                     icon: "error"
                 });
+                if (error?.response?.status === 409) await carregarOperacional(true);
             }
         } finally {
             setEnviando(false);

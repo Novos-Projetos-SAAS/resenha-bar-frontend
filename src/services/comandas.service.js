@@ -35,8 +35,8 @@ export async function fecharComanda(id, metodo_pagamento) {
     return response.data;
 }
 
-export async function cancelarComanda(id) {
-    const response = await api.patch(`/comandas/${id}/cancelar`);
+export async function cancelarComanda(id, reposicao = {}) {
+    const response = await api.patch(`/comandas/${id}/cancelar`, reposicao);
 
     return response.data;
 }

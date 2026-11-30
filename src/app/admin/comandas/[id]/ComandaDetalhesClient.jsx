@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { ArrowLeft, ChevronDown, CircleDot, CreditCard, Hash, Loader2, Plus, ReceiptText, ShoppingBasket, Trash2, UserRound, XCircle } from "lucide-react";
 import Swal from "sweetalert2";
+import { confirmarReposicao } from "@/lib/confirmar-reposicao";
 import { useAuth } from "@/hooks/useAuth";
 import { obterComandaPorId, solicitarPagamento, fecharComanda, cancelarComanda } from "@/services/comandas.service";
 import { listarItensComanda, removerItemComanda } from "@/services/itens-comanda.service";
@@ -112,7 +113,7 @@ export default function ComandaDetalhesClient() {
     const handleRemover = async item => {
         const confirmacao = await Swal.fire({
             title: "Remover item?",
-            text: `${item.quantidade}x ${item.produto_nome} será removido da comanda.`,
+            text: `${item.quantidade}x ${item.produto_nome} será removido da comanda. A baixa de estoque será mantida se não houver devolução física autorizada.`,
             icon: "warning",
             showCancelButton: true,
             confirmButtonText: "Remover",
@@ -124,7 +125,9 @@ export default function ComandaDetalhesClient() {
 
         try {
             setActionLoading(true);
-            await removerItemComanda(item.id);
+            const reposicao = await confirmarReposicao({permitido:hasPermission('estoque.estornar')});
+            if (!reposicao) return;
+            await removerItemComanda(item.id, reposicao);
             await atualizar();
         } catch (error) {
             await Swal.fire({ title: "Erro ao remover", text: error.response?.data?.message || "Não foi possível remover o item.", icon: "error", confirmButtonColor: "var(--brand-red)" });
@@ -204,7 +207,7 @@ export default function ComandaDetalhesClient() {
     const handleCancelar = async () => {
         const confirmacao = await Swal.fire({
             title: "Cancelar comanda?",
-            text: "A comanda será cancelada e a mesa será liberada.",
+            text: "A comanda será cancelada e a mesa será liberada. A baixa de estoque será mantida se não houver devolução física autorizada.",
             icon: "warning",
             showCancelButton: true,
             confirmButtonText: "Cancelar comanda",
@@ -216,7 +219,9 @@ export default function ComandaDetalhesClient() {
 
         try {
             setActionLoading(true);
-            await cancelarComanda(comanda.id);
+            const reposicao = await confirmarReposicao({permitido:hasPermission('estoque.estornar'),comanda:true});
+            if (!reposicao) return;
+            await cancelarComanda(comanda.id, reposicao);
             await Swal.fire({ title: "Comanda cancelada", icon: "success", confirmButtonColor: "var(--brand-orange)" });
             await atualizar();
         } catch (error) {

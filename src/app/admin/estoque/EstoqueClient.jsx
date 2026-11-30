@@ -122,6 +122,7 @@ export default function EstoqueClient() {
         <section className={styles.container}>
             <header className={styles.header}>
                 <div><h1>Estoque</h1><p>Mercadorias, insumos e níveis de reposição.</p></div>
+                <Link href="/admin/estoque/fichas">Embalagens e fichas técnicas</Link>
                 {podeMovimentar && <Link href="/admin/estoque/movimentacoes">Movimentações e histórico</Link>}
                 {podeConfigurar && <div className={styles.actions}>
                     <button className={styles.secondary} disabled={ocupado} aria-expanded={categoriasAbertas} onClick={() => setCategoriasAbertas(v => !v)}>Categorias de estoque</button>

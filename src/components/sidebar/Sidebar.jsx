@@ -23,6 +23,7 @@ export default function Sidebar({ isOpen, fecharMenu, onVendaRapida }) {
         { label: "Categorias", href: "/admin/categorias", icon: Tags, permissao: "categorias_alimentos.listar" },
         { label: "Mesas", href: "/admin/mesas", icon: Package, permissao: "mesas.listar" },
         // { label: "Relatórios", href: "/admin/relatorios", icon: Package, permissao: "relatorios.vendas" },
+        { label: "Estoque", href: "/admin/estoque", icon: Package, permissao: "estoque.listar" },
         { label: "Fornecedores", href: "/admin/fornecedores", icon: Truck, permissao: "fornecedores.listar" },
         { label: "Usuários", href: "/admin/usuarios", icon: Users, permissao: "usuarios.listar" },
         { label: "Configurações", href: "/admin/configuracoes", icon: Settings, permissao: "loja.configurar" },

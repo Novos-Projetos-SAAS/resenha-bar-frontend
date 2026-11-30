@@ -42,3 +42,28 @@ export async function detalharOperacao(id, signal) {
     const { data } = await api.get(base + '/operacoes/' + id, { signal });
     return data.data;
 }
+
+export async function listarEmbalagens(id, signal) {
+    const {data}=await api.get(base+'/itens/'+id+'/embalagens',{signal});
+    return data.data.embalagens;
+}
+export async function criarEmbalagem(id,dados) {
+    const {data}=await api.post(base+'/itens/'+id+'/embalagens',dados);
+    return data.data.embalagem;
+}
+export async function statusEmbalagem(id,ativo) {
+    const {data}=await api.patch(base+'/embalagens/'+id+'/status',{ativo});
+    return data.data.embalagem;
+}
+export async function listarFichas(params,signal) {
+    const {data}=await api.get(base+'/fichas',{params,signal});
+    return data.data;
+}
+export async function obterFicha(id,signal) {
+    const {data}=await api.get(base+'/fichas/'+id,{signal});
+    return data.data;
+}
+export async function salvarFicha(id,itens) {
+    const {data}=await api.put(base+'/fichas/'+id,{itens});
+    return data.data;
+}

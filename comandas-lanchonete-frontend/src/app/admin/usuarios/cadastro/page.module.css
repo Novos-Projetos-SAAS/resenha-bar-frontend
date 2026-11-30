@@ -1,0 +1,44 @@
+/* page.module.css */
+
+.container {
+  padding: .5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.backButton {
+  color: var(--text-secondary, #52525b);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.backButton:hover {
+  color: var(--brand-orange, #ea580c);
+  transform: translateX(-2px); /* Dá um pequeno efeito de voltar ao passar o mouse */
+}
+
+.title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text-primary, #18181b);
+  margin: 0;
+  letter-spacing: -0.025em;
+}
+
+.loading {
+  padding: 2rem;
+  font-size: 1rem;
+  color: var(--text-secondary, #52525b);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

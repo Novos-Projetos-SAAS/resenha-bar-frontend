@@ -1,0 +1,134 @@
+.wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+}
+
+.menuButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background-color .2s ease, color .2s ease;
+}
+
+.menuButton:hover {
+    background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+    color: var(--brand-orange);
+}
+
+.menuButton:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--brand-orange) 55%, transparent);
+    outline-offset: 2px;
+}
+
+.menuButton:disabled {
+    cursor: not-allowed;
+    opacity: .5;
+}
+
+.dropdown {
+    position: fixed;
+    z-index: 999999;
+    width: 160px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-surface);
+    box-shadow: 0 10px 25px rgba(var(--shadow-base), .16);
+    animation: fadeIn .15s ease-out;
+}
+
+.dropup {
+    top: auto;
+    bottom: 100%;
+    margin-top: 0;
+    margin-bottom: 6px;
+    box-shadow: 0 -10px 25px rgba(var(--shadow-base), .14);
+}
+
+.item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: .875rem;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color .18s ease, color .18s ease;
+}
+
+.item:hover {
+    background: color-mix(in srgb, var(--brand-orange) 10%, var(--bg-surface));
+    color: var(--brand-orange);
+}
+
+.item svg {
+    flex: 0 0 auto;
+    color: currentColor;
+}
+
+.danger {
+    color: var(--brand-red);
+}
+
+.danger:hover {
+    background: color-mix(in srgb, var(--brand-red) 11%, var(--bg-surface));
+    color: var(--brand-red);
+}
+
+.success {
+    color: var(--status-success);
+}
+
+.success:hover {
+    background: color-mix(in srgb, var(--status-success) 11%, var(--bg-surface));
+    color: var(--status-success);
+}
+
+.item:disabled {
+    cursor: not-allowed;
+    opacity: .45;
+}
+
+.disabled {
+    color: var(--text-secondary);
+}
+
+.disabled:hover {
+    background: transparent;
+    color: var(--text-secondary);
+}
+
+:global([data-theme="dark"]) .dropdown {
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .38);
+}
+
+:global([data-theme="dark"]) .menuButton:hover {
+    background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px) scale(.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}

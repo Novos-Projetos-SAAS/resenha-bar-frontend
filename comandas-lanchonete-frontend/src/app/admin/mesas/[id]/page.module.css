@@ -1,0 +1,606 @@
+.container {
+  --mesa-free: #16a34a;
+  --mesa-occupied: var(--brand-orange);
+  --mesa-attention: #d97706;
+  --mesa-inactive: #71717a;
+
+  width: 100%;
+}
+
+/* =========================
+   CABEÇALHO
+========================= */
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Mesmo padrão usado em Categorias / Alimentos */
+.backButton {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--text-secondary, #52525b);
+
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.backButton:hover {
+  color: var(--brand-orange, #ea580c);
+  transform: translateX(-2px);
+}
+
+.headerText {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+
+  color: var(--text-primary);
+
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.subtitle {
+  margin-top: 0.4rem;
+
+  color: var(--text-secondary);
+
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+/* Botão atualizar separado da seta de voltar */
+.reloadButton {
+  width: 42px;
+  height: 42px;
+
+  flex: 0 0 auto;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.reloadButton:hover {
+  border-color: var(--brand-orange);
+  color: var(--brand-orange);
+}
+
+/* =========================
+   STATUS DA MESA
+========================= */
+
+.statusBanner {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.15rem;
+
+  border: 1px solid var(--border-color);
+  border-left-width: 4px;
+  border-radius: 10px;
+
+  background: var(--bg-surface);
+}
+
+.statusBanner > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.statusBanner strong {
+  color: var(--text-primary);
+
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.statusBanner span {
+  color: var(--text-secondary);
+
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.statusFree {
+  border-left-color: var(--mesa-free);
+}
+
+.statusFree > svg {
+  color: var(--mesa-free);
+}
+
+.statusOccupied {
+  border-left-color: var(--mesa-occupied);
+}
+
+.statusOccupied > svg {
+  color: var(--mesa-occupied);
+}
+
+.statusAttention {
+  border-left-color: var(--mesa-attention);
+
+  animation: bannerPulse 1.8s ease-in-out infinite;
+}
+
+.statusAttention > svg {
+  color: var(--mesa-attention);
+}
+
+.statusInactive {
+  border-left-color: var(--mesa-inactive);
+}
+
+.statusInactive > svg {
+  color: var(--mesa-inactive);
+}
+
+/* =========================
+   SEÇÕES
+========================= */
+
+.statusSection,
+.operationalSection,
+.qrSection {
+  margin-top: 1.5rem;
+
+  padding: 1.5rem;
+
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+
+  background: var(--bg-surface);
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 1rem;
+
+  margin-bottom: 1.25rem;
+}
+
+.sectionHeading h2 {
+  margin: 0;
+
+  color: var(--text-primary);
+
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.sectionHeading p {
+  margin-top: 0.35rem;
+
+  color: var(--text-secondary);
+
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+/* =========================
+   CONTROLES
+========================= */
+
+.statusControls {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.statusControls select {
+  min-width: 240px;
+  height: 42px;
+
+  padding-left: 0.85rem;
+
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+
+  background-color: var(--input-bg);
+  color: var(--text-primary);
+
+  font: inherit;
+
+  outline: none;
+}
+
+.statusControls select:focus {
+  border-color: var(--brand-orange);
+
+  box-shadow: 0 0 0 3px
+    color-mix(
+      in srgb,
+      var(--brand-orange) 12%,
+      transparent
+    );
+}
+
+/* =========================
+   BOTÕES
+========================= */
+
+.statusControls button,
+.timerButton,
+.qrButton {
+  min-height: 42px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 0.45rem;
+
+  padding: 0 1rem;
+
+  border: 1px solid var(--brand-orange);
+  border-radius: 8px;
+
+  background: var(--brand-orange);
+  color: #ffffff;
+
+  font-size: 0.82rem;
+  font-weight: 750;
+
+  cursor: pointer;
+
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.statusControls button:hover:not(:disabled),
+.timerButton:hover:not(:disabled),
+.qrButton:hover:not(:disabled) {
+  background: var(--brand-orange-hover);
+  border-color: var(--brand-orange-hover);
+}
+
+.statusControls button:disabled,
+.timerButton:disabled,
+.qrButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.permissionHint {
+  margin-top: 0.75rem;
+
+  color: var(--text-secondary);
+
+  font-size: 0.8rem;
+}
+
+/* =========================
+   INFORMAÇÕES OPERACIONAIS
+========================= */
+
+.infoGrid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap: 0.9rem;
+}
+
+.infoCard {
+  min-width: 0;
+
+  display: grid;
+
+  grid-template-columns: auto 1fr;
+
+  gap: 0.35rem 0.65rem;
+
+  padding: 1rem;
+
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+
+  background: var(--bg-background);
+}
+
+.infoCard svg {
+  grid-row: 1 / span 2;
+
+  color: var(--brand-orange);
+}
+
+.infoCard span {
+  color: var(--text-secondary);
+
+  font-size: 0.72rem;
+  font-weight: 700;
+
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+}
+
+.infoCard strong {
+  min-width: 0;
+
+  overflow: hidden;
+
+  color: var(--text-primary);
+
+  font-size: 0.9rem;
+  font-weight: 750;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* =========================
+   QR CODE
+========================= */
+
+.qrPlaceholder,
+.qrUnavailable {
+  padding: 1.25rem;
+
+  border: 1px dashed var(--border-color);
+  border-radius: 9px;
+
+  color: var(--text-secondary);
+
+  font-size: 0.85rem;
+
+  text-align: center;
+}
+
+.qrUnavailable {
+  color: var(--brand-red);
+
+  border-color:
+    color-mix(
+      in srgb,
+      var(--brand-red) 35%,
+      var(--border-color)
+    );
+
+  background:
+    rgba(var(--brand-red-rgb), 0.06);
+}
+
+.qrContent {
+  display: flex;
+  align-items: center;
+
+  gap: 1.5rem;
+}
+
+.qrImageWrapper {
+  flex: 0 0 auto;
+
+  padding: 0.65rem;
+
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+
+  background: #ffffff;
+}
+
+.qrImageWrapper img {
+  display: block;
+
+  width: 230px;
+  height: 230px;
+}
+
+.qrDetails {
+  display: flex;
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  gap: 0.7rem;
+}
+
+.qrDetails strong {
+  color: var(--text-primary);
+
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.qrDetails p {
+  max-width: 420px;
+
+  color: var(--text-secondary);
+
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.qrDetails a {
+  width: fit-content;
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: 0.4rem;
+
+  color: var(--brand-orange);
+
+  font-size: 0.85rem;
+  font-weight: 750;
+}
+
+.qrDetails a:hover {
+  text-decoration: underline;
+}
+
+/* =========================
+   LOADING / ERRO
+========================= */
+
+.loadingCard,
+.errorCard {
+  min-height: 240px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 2rem;
+
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+
+  background: var(--bg-surface);
+
+  color: var(--text-secondary);
+}
+
+.errorCard {
+  flex-direction: column;
+
+  gap: 0.8rem;
+
+  color: var(--brand-red);
+
+  text-align: center;
+}
+
+.errorCard a {
+  color: var(--brand-orange);
+
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* =========================
+   ANIMAÇÃO ATENÇÃO
+========================= */
+
+@keyframes bannerPulse {
+  0%,
+  100% {
+    border-left-color: var(--mesa-attention);
+  }
+
+  50% {
+    border-left-color: var(--brand-orange);
+
+    box-shadow:
+      0 0 0 2px
+      color-mix(
+        in srgb,
+        var(--mesa-attention) 10%,
+        transparent
+      );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statusAttention {
+    animation: none;
+  }
+}
+
+/* =========================
+   TABLET
+========================= */
+
+@media (max-width: 800px) {
+  .infoGrid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .qrContent {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 560px) {
+  .header {
+    gap: 0.75rem;
+  }
+
+  .title {
+    font-size: 1.5rem;
+  }
+
+  .subtitle {
+    font-size: 0.82rem;
+  }
+
+  .reloadButton {
+    width: 38px;
+    height: 38px;
+  }
+
+  .infoGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .sectionHeading,
+  .statusControls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .statusControls select,
+  .statusControls button,
+  .timerButton,
+  .qrButton {
+    width: 100%;
+  }
+
+  .statusSection,
+  .operationalSection,
+  .qrSection {
+    padding: 1rem;
+  }
+
+  .qrImageWrapper {
+    width: 100%;
+
+    display: flex;
+    justify-content: center;
+  }
+
+  .qrImageWrapper img {
+    width: min(230px, 100%);
+    height: auto;
+  }
+}

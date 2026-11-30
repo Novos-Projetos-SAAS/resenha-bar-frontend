@@ -1,0 +1,245 @@
+/* ==========================================
+   CONTAINER DA PÁGINA
+   ========================================== */
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 1rem;
+  background-color: var(--bg-background, #f4f4f5);
+  background-image: 
+    radial-gradient(circle at top right, rgba(234, 88, 12, 0.05), transparent 40%),
+    radial-gradient(circle at bottom left, rgba(69, 179, 224, 0.05), transparent 40%);
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* ==========================================
+   BOTÃO FLUTUANTE DE TEMA
+   ========================================== */
+.themeToggleBtn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid var(--border-color, #e4e4e7);
+  background-color: var(--bg-surface, #ffffff);
+  color: var(--text-primary, #18181b);
+  font-weight: 600;
+  font-size: 0.85rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+}
+
+.themeToggleBtn:hover {
+  border-color: var(--brand-orange, #ea580c);
+  color: var(--brand-orange, #ea580c);
+  transform: translateY(-1px);
+}
+
+/* ==========================================
+   CARD DE LOGIN
+   ========================================== */
+.loginCard {
+  background-color: var(--bg-surface, #ffffff);
+  width: 100%;
+  max-width: 420px;
+  padding: 3rem 2.5rem;
+  border-radius: 16px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15); 
+  border: 1px solid var(--border-color, #e4e4e7);
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  box-sizing: border-box;
+}
+
+/* ==========================================
+   HEADER DO CARD
+   ========================================== */
+.header {
+  text-align: center;
+}
+
+.logo {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--text-primary, #18181b);
+  letter-spacing: -1px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.logoHighlight {
+  color: var(--brand-orange, #ea580c);
+}
+
+.subtitle {
+  color: var(--text-secondary, #71717a);
+  font-size: 0.95rem;
+  margin-top: 0.5rem;
+  margin-bottom: 0;
+  font-weight: 500;
+}
+
+/* ==========================================
+   FORMULÁRIO E LABELS
+   ========================================== */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.labelRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.formGroup label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary, #18181b);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.forgotLink {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--brand-orange, #ea580c);
+  text-decoration: none;
+  transition: color 0.2s ease, text-decoration 0.2s ease;
+}
+
+.forgotLink:hover {
+  color: #c2410c;
+  text-decoration: underline;
+}
+
+/* ==========================================
+   INPUTS
+   ========================================== */
+.input {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-color, #e4e4e7);
+  background-color: var(--input-bg, #ffffff);
+  color: var(--text-primary, #18181b);
+  font-size: 1rem;
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.input:focus {
+  border-color: var(--brand-orange, #ea580c);
+  box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.15); 
+}
+
+/* ==========================================
+   🟢 WRAPPER DO INPUT E BOTÃO DE OLHO (NOVO)
+   ========================================== */
+.inputWrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+/* Espaço extra à direita para o texto digitado não encavalar no ícone do olho */
+.inputWrapper .input {
+  padding-right: 2.75rem;
+}
+
+.eyeBtn {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  color: var(--text-secondary, #71717a);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease, transform 0.1s ease;
+}
+
+.eyeBtn:hover {
+  color: var(--brand-orange, #ea580c);
+  transform: scale(1.05);
+}
+
+/* ==========================================
+   BOTÃO DE SUBMIT
+   ========================================== */
+.btnSubmit {
+  width: 100%;
+  padding: 1rem;
+  background-color: var(--brand-orange, #ea580c);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+  margin-top: 0.5rem;
+  box-shadow: 0 4px 14px rgba(234, 88, 12, 0.3); 
+  box-sizing: border-box;
+}
+
+.btnSubmit:hover:not(:disabled) {
+  background-color: var(--brand-orange-hover, #c2410c);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(234, 88, 12, 0.4);
+}
+
+.btnSubmit:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btnSubmit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* ==========================================
+   RESPONSIVIDADE NO MOBILE
+   ========================================== */
+@media (max-width: 480px) {
+  .loginCard {
+    padding: 2.5rem 1.5rem;
+  }
+  
+  .logo {
+    font-size: 1.8rem;
+  }
+  
+  .themeToggleBtn {
+    top: 10px;
+    right: 10px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+}

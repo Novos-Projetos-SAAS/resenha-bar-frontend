@@ -1,0 +1,113 @@
+.wrapper{width:100%;display:flex;flex-direction:column;gap:1rem;--status-open:#f97316;--status-waiting:#2563eb;--status-paid:#21d463;--status-canceled:#dc2626;--status-default:#71717a}
+
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+
+.filters{min-width:0;flex:1;display:flex;gap:.65rem}
+
+.search,.filter{min-height:42px;display:flex;align-items:center;gap:.55rem;padding:0 .8rem;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-surface);color:var(--text-secondary);transition:border-color .18s ease,box-shadow .18s ease}
+
+.search{width:min(100%,420px)}
+
+.filter{width:220px;flex:0 0 auto}
+
+.search:focus-within,.filter:focus-within{border-color:var(--brand-orange);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand-orange) 12%,transparent)}
+
+.search input,.filter select{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text-primary);font:inherit;font-size:.82rem}
+
+.search input::placeholder{color:var(--text-secondary)}
+
+.filter select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px;padding-right:36px}
+
+.newButton{min-height:42px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:0 1rem;border-radius:8px;background:var(--brand-orange);color:#fff;font-size:.8rem;font-weight:750;white-space:nowrap;transition:background .18s ease,transform .18s ease}
+
+.newButton:hover{background:var(--brand-orange-hover);transform:translateY(-1px)}
+
+.newButton:focus-visible{outline:2px solid var(--brand-orange);outline-offset:2px}
+
+.cardsGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+
+.skeletonCard{height:155px;overflow:hidden;border:1px solid var(--border-color);border-radius:10px;background:linear-gradient(90deg,var(--bg-surface) 25%,color-mix(in srgb,var(--text-primary) 5%,var(--bg-surface)) 50%,var(--bg-surface) 75%);background-size:200% 100%;animation:skeleton 1.3s linear infinite}
+
+.emptyState{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;border:1px dashed var(--border-color);border-radius:10px;color:var(--text-secondary);text-align:center}
+
+.emptyState strong{color:var(--text-primary);font-size:.9rem}
+
+.emptyState span{max-width:420px;font-size:.75rem}
+
+.legend{display:flex;align-items:center;flex-wrap:wrap;gap:.9rem;padding:.25rem 0;color:var(--text-secondary);font-size:.72rem}
+
+.legend span{display:inline-flex;align-items:center;gap:.35rem}
+
+.legend i{width:9px;height:9px;border-radius:2px}
+
+.legendOpen{background:var(--status-open)}
+
+.legendWaiting{background:var(--status-waiting)}
+
+.legendPaid{background:var(--status-paid)}
+
+.legendCanceled{background:var(--status-canceled)}
+
+@keyframes skeleton{
+    from{background-position:200% 0}
+    to{background-position:-200% 0}
+}
+
+@media(prefers-reduced-motion:reduce){
+    .newButton,.skeletonCard{
+        transition:none;
+        animation:none
+    }
+}
+
+@media(max-width:1100px){
+    .cardsGrid{
+        grid-template-columns:repeat(3,minmax(0,1fr))
+    }
+}
+
+@media(max-width:820px){
+    .toolbar{
+        align-items:stretch;
+        flex-direction:column
+    }
+
+    .filters{
+        width:100%
+    }
+
+    .search{
+        width:100%
+    }
+
+    .newButton{
+        width:100%
+    }
+
+    .cardsGrid{
+        grid-template-columns:repeat(2,minmax(0,1fr))
+    }
+}
+
+@media(max-width:560px){
+    .filters{
+        flex-direction:column
+    }
+
+    .search,.filter{
+        width:100%;
+        min-height:46px
+    }
+
+    .search input,.filter select{
+        font-size:1rem
+    }
+
+    .newButton{
+        min-height:46px
+    }
+
+    .cardsGrid{
+        grid-template-columns:1fr
+    }
+}

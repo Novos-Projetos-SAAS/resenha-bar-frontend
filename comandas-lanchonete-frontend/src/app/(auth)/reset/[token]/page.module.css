@@ -1,0 +1,304 @@
+/* ==========================================
+   CONTAINER DA PÁGINA
+   ========================================== */
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 1.5rem 1rem;
+  background-color: var(--bg-background, #f4f4f5);
+  background-image: 
+    radial-gradient(circle at top right, rgba(234, 88, 12, 0.05), transparent 40%),
+    radial-gradient(circle at bottom left, rgba(69, 179, 224, 0.05), transparent 40%);
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* ==========================================
+   BOTÃO FLUTUANTE DE TEMA
+   ========================================== */
+.themeToggleBtn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid var(--border-color, #e4e4e7);
+  background-color: var(--bg-surface, #ffffff);
+  color: var(--text-primary, #18181b);
+  font-weight: 600;
+  font-size: 0.85rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+}
+
+.themeToggleBtn:hover {
+  border-color: var(--brand-orange, #ea580c);
+  color: var(--brand-orange, #ea580c);
+  transform: translateY(-1px);
+}
+
+/* ==========================================
+   CARD DE REDEFINIÇÃO
+   ========================================== */
+.loginCard {
+  background-color: var(--bg-surface, #ffffff);
+  width: 100%;
+  max-width: 480px; /* Pouco mais largo para acomodar o checklist confortavelmente */
+  padding: 2.5rem 2rem;
+  border-radius: 16px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15); 
+  border: 1px solid var(--border-color, #e4e4e7);
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  box-sizing: border-box;
+}
+
+/* ==========================================
+   HEADER (CENTRALIZADO)
+   ========================================== */
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.5rem;
+}
+
+.iconWrapper {
+  width: 48px;
+  height: 48px;
+  background-color: rgba(234, 88, 12, 0.1);
+  color: var(--brand-orange, #ea580c);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.25rem;
+}
+
+.title {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--text-primary, #18181b);
+  letter-spacing: -0.5px;
+  margin: 0;
+}
+
+.subtitle {
+  color: var(--text-secondary, #71717a);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ==========================================
+   FORMULÁRIO E LABELS
+   ========================================== */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.formGroup label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary, #18181b);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ==========================================
+   INPUTS E WRAPPER DO OLHO
+   ========================================== */
+.inputWrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.input {
+  width: 100%;
+  padding: 0.875rem 2.75rem 0.875rem 1rem; /* Espaço à direita protege o texto de invadir o olhinho */
+  border-radius: 8px;
+  border: 1px solid var(--border-color, #e4e4e7);
+  background-color: var(--input-bg, #ffffff);
+  color: var(--text-primary, #18181b);
+  font-size: 1rem;
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.input:focus {
+  border-color: var(--brand-orange, #ea580c);
+  box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.15); 
+}
+
+.eyeBtn {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  color: var(--text-secondary, #71717a);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease, transform 0.1s ease;
+}
+
+.eyeBtn:hover {
+  color: var(--brand-orange, #ea580c);
+  transform: scale(1.05);
+}
+
+/* ==========================================
+   CHECKLIST DE SEGURANÇA DA SENHA
+   ========================================== */
+.requirementsList {
+  margin-top: 0.25rem;
+  padding: 12px 14px;
+  background-color: var(--bg-background, #f8fafc);
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reqItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  transition: all 0.2s ease;
+}
+
+.reqPending {
+  color: var(--text-secondary, #a1a1aa);
+}
+
+.reqMet {
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.iconPending {
+  color: #a1a1aa;
+}
+
+.iconMet {
+  color: #16a34a;
+}
+
+/* ==========================================
+   BOTÕES E RETORNO
+   ========================================== */
+.btnSubmit {
+  width: 100%;
+  padding: 1rem;
+  background-color: var(--brand-orange, #ea580c);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+  margin-top: 0.5rem;
+  box-shadow: 0 4px 14px rgba(234, 88, 12, 0.3); 
+  box-sizing: border-box;
+}
+
+.btnSubmit:hover:not(:disabled) {
+  background-color: var(--brand-orange-hover, #c2410c);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(234, 88, 12, 0.4);
+}
+
+.btnSubmit:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btnSubmit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.btnBack {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text-secondary, #71717a);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  margin-top: 0.25rem;
+  transition: color 0.2s ease;
+}
+
+.btnBack:hover {
+  color: var(--text-primary, #18181b);
+}
+
+/* ==========================================
+   ALERTAS E RODAPÉ
+   ========================================== */
+.errorAlert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background-color: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.2);
+  border-radius: 8px;
+  color: #dc2626;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.footer {
+  margin-top: 2rem;
+  text-align: center;
+}
+
+.footer span {
+  font-size: 0.75rem;
+  color: var(--text-secondary, #a1a1aa);
+  font-weight: 500;
+}
+
+@media (max-width: 480px) {
+  .loginCard {
+    padding: 2rem 1.5rem;
+  }
+  
+  .themeToggleBtn {
+    top: 10px;
+    right: 10px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+}

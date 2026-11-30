@@ -1,0 +1,150 @@
+.container {
+  width: 100%;
+  overflow-x: auto; /* Permite deslizar para o lado no mobile */
+  background-color: var(--bg-surface, #ffffff);
+  border-radius: 8px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  min-width: 700px;
+}
+
+/* ==========================================
+   🟢 MÁGICA DA COLUNA FIXA (AÇÕES - APENAS MOBILE)
+   ========================================== */
+.th:last-child,
+.td:last-child {
+  overflow: visible !important; 
+}
+
+/* 🟢 Aplica o sticky e z-index APENAS em telas menores, evitando sobrepor o topo no Desktop */
+@media (max-width: 1024px) {
+  .th:last-child,
+  .td:last-child {
+    position: sticky;
+    right: 0;
+    box-shadow: -4px 0 6px -1px rgba(0, 0, 0, 0.05);
+  }
+
+  .th:last-child {
+    background-color: var(--brand-orange, #ea580c);
+    z-index: 3; /* 🟢 Reduzido para não passar por cima da barra superior do site */
+  }
+
+  .td:last-child {
+    /* 🟢 Fundo SEMPRE sólido */
+    background-color: var(--bg-surface, #ffffff); 
+    z-index: 2; /* 🟢 Reduzido proporcionalmente ao cabeçalho */
+  }
+}
+
+/* ==========================================
+   CABEÇALHO COM IDENTIDADE VISUAL (LARANJA)
+   ========================================== */
+.thead {
+  background-color: var(--brand-orange, #ea580c);
+  border-bottom: 2px solid #c2410c; 
+}
+
+.th {
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 600;
+  color: #ffffff; 
+  white-space: nowrap;
+}
+
+/* ==========================================
+   EFEITOS DE ORDENAÇÃO
+   ========================================== */
+.sortableTh {
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.sortableTh:hover {
+  background-color: rgba(0, 0, 0, 0.1); 
+  color: #ffffff;
+}
+
+.sortableTh:hover .sortIcon {
+  color: #ffffff;
+  opacity: 1 !important;
+}
+
+.thContent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sortIcon {
+  display: flex;
+  align-items: center;
+  color: rgba(255, 255, 255, 0.6); 
+  transition: all 0.2s;
+}
+
+/* ==========================================
+   LINHAS E DADOS DA TABELA
+   ========================================== */
+.tr {
+  background-color: var(--bg-surface, #ffffff);
+  border-bottom: 1px solid var(--border-color, #e4e4e7);
+  transition: background-color 0.2s ease;
+}
+
+.tr:last-child {
+  border-bottom: none;
+}
+
+/* 🟢 Hover na linha inteira */
+.dataRow:hover, .tr:hover {
+  background-color: rgba(234, 88, 12, 0.03); 
+}
+
+/* 🟢 CORREÇÃO MÁGICA: Previne que a última coluna fique transparente no hover! */
+.dataRow:hover .td:last-child, .tr:hover .td:last-child {
+  background-color: var(--bg-surface, #ffffff); 
+}
+
+.td {
+  padding: 12px 16px;
+  color: var(--text-primary, #18181b);
+  vertical-align: middle;
+}
+
+.empty {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-tertiary, #a1a1aa);
+  font-size: 0.875rem;
+}
+
+/* ==========================================
+   ANIMAÇÃO E RESPONSIVIDADE
+   ========================================== */
+.skeletonBar {
+  width: 100%;
+  height: 20px;
+  background-color: var(--border-color, #e4e4e7);
+  border-radius: 4px;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.4; }
+  100% { opacity: 1; }
+}
+
+@media (max-width: 768px) {
+  .td, .th {
+    white-space: nowrap; 
+  }
+}

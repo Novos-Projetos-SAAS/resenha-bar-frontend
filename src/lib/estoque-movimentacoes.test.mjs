@@ -21,3 +21,10 @@ test('quantidade decimal exata e validação de motivo e unidade',()=>{
 test('reenvio com mesma chave conserva o payload',()=>{
     assert.deepEqual(montarMovimentacao(base,'mesma'),montarMovimentacao(base,'mesma'));
 });
+
+test('lançamento com embalagem converte para unidade base e mantém payload estável',()=>{
+    const form={...base,itens:[{...base.itens[0],quantidade:'3',embalagem_id:'5',embalagens:[{id:5,ativo:true,fator:'24.000'}]}]};
+    assert.equal(montarMovimentacao(form,'chave').itens[0].quantidade,'72.000');
+    assert.deepEqual(montarMovimentacao(form,'chave'),montarMovimentacao(form,'chave'));
+    assert.throws(()=>montarMovimentacao({...form,itens:[{...form.itens[0],embalagem_id:'99'}]},'chave'));
+});

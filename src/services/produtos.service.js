@@ -6,7 +6,8 @@ export async function listarProdutos({
     ativo="todos",
     categoriaId="",
     limite=12,
-    somenteComPreco=false
+    somenteComPreco=false,
+    somenteDisponiveis=false
 }={}){
     const params={
         pagina,
@@ -32,6 +33,8 @@ export async function listarProdutos({
     if(somenteComPreco){
         params.somente_com_preco=true;
     }
+
+    if(somenteDisponiveis)params.somente_disponiveis=true;
 
     const response=await api.get(
         "/produtos",

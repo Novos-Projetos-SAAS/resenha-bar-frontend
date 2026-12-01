@@ -94,9 +94,15 @@ export default function MovimentacoesClient({ itemInicial = '' }) {
         lock.current=true;setOcupado(true);setErroForm('');setAviso('');
         try {
             // Persistir antes do POST; se o navegador falhar, o próximo envio usa a mesma chave e o mesmo conteúdo.
+            const salvo=JSON.parse(localStorage.getItem(storageKey)||'null');
+            if(salvo && salvo.chave_idempotencia!==payload.chave_idempotencia){
+                setPendente(salvo);throw new Error('Existe outra operação pendente neste navegador. Resolva-a antes de continuar.');
+            }
             localStorage.setItem(storageKey,JSON.stringify(payload));setPendente(payload);
             const r=await registrarMovimentacao(payload);
-            localStorage.removeItem(storageKey);setPendente(null);setForm(vazio(payload.tipo));
+            const atual=JSON.parse(localStorage.getItem(storageKey)||'null');
+            if(atual?.chave_idempotencia===payload.chave_idempotencia)localStorage.removeItem(storageKey);
+            setPendente(atual&&atual.chave_idempotencia!==payload.chave_idempotencia?atual:null);setForm(vazio(payload.tipo));
             setAviso('Operação #'+r.operacao.id+' confirmada'+(r.repetida?' (já registrada anteriormente).':'.'));
             setRevisao(n=>n+1);
         } catch(e) {
@@ -113,7 +119,11 @@ export default function MovimentacoesClient({ itemInicial = '' }) {
     }
     function descartar(){
         if(!window.confirm('Descarte apenas se tiver confirmado que a operação não foi registrada. Continuar?'))return;
-        try{localStorage.removeItem(storageKey);setPendente(null);setErroForm('');}catch(e){setErroForm(erro(e));}
+        try{
+            const atual=JSON.parse(localStorage.getItem(storageKey)||'null');
+            if(atual?.chave_idempotencia===pendente?.chave_idempotencia)localStorage.removeItem(storageKey);
+            setPendente(atual&&atual.chave_idempotencia!==pendente?.chave_idempotencia?atual:null);setErroForm('');
+        }catch(e){setErroForm(erro(e));}
     }
     const tiposPermitidos = tipos.map(([k])=>k);
     const ativo = tiposPermitidos.includes(form.tipo);

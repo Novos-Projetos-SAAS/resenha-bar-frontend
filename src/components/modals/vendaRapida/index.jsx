@@ -21,7 +21,8 @@ export default function ModalVendaRapida({ open, onClose, onFinalizar, isLoading
     const saldoPagamentoLabel = faltamMetodos ? "Selecione a forma" : venda.restanteCentavos === 0 ? "Pagamento completo" : venda.restanteCentavos > 0 ? "Falta receber" : "Valor excedente";
 
     const handleClose = async () => {
-        if (isLoading) return;
+        if (isLoading || venda.enviando) return;
+        if(venda.pendente || venda.erroRecuperacao){onClose();return;}
         if (venda.carrinho.length > 0) {
             const resposta = await Swal.fire({
                 title: "Descartar venda em andamento?",
@@ -64,6 +65,26 @@ export default function ModalVendaRapida({ open, onClose, onFinalizar, isLoading
     }, [open, etapa, mostrarResumoMobile, isLoading, venda.carrinho.length, onClose]);
 
     if (!open) return null;
+
+    if (!venda.pronta || venda.pendente) return (
+        <div className={styles.overlay}>
+            <div className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="titulo-venda-rapida">
+                <header className={styles.header}><h2 id="titulo-venda-rapida">Venda rápida</h2><button type="button" aria-label="Fechar" disabled={isLoading||venda.enviando} onClick={onClose}><X size={20}/></button></header>
+                <section style={{padding:'1.5rem',display:'grid',gap:'1rem'}}>
+                    {venda.erroRecuperacao ? <p role="alert">{venda.erroRecuperacao}</p> : !venda.pronta ? <p role="status">Verificando tentativas anteriores...</p> : <>
+                        <h3>Venda pendente de confirmação</h3>
+                        <p>Confira a venda anterior. Reenviar usa a mesma chave e não cria uma segunda venda caso a primeira já tenha sido confirmada.</p>
+                        <p>{venda.pendente.itens.length} linhas de produtos · {formatCurrency(venda.pendente.pagamentos.reduce((s,p)=>s+Number(p.valor),0))}</p>
+                        <button className={styles.finishButton} disabled={isLoading||venda.enviando} onClick={async()=>{if(await venda.reenviarPendente())onClose();}}>Reenviar a mesma venda</button>
+                        <button className={styles.checkoutBackButton} disabled={isLoading||venda.enviando} onClick={async()=>{
+                            const r=await Swal.fire({title:'Descartar tentativa?',text:'Só descarte após verificar que a venda não foi registrada no histórico. Se a venda já foi registrada, reenvie para confirmar sem duplicar.',icon:'warning',showCancelButton:true,confirmButtonText:'Confirmo que não foi registrada',cancelButtonText:'Voltar',didOpen:()=>{const el=Swal.getContainer();if(el)el.style.zIndex='10000000';}});
+                            if(r.isConfirmed)venda.descartarPendente();
+                        }}>Descartar tentativa</button>
+                    </>}
+                </section>
+            </div>
+        </div>
+    );
 
     const handlePesquisa = event => {
         venda.setTermo(event.target.value);

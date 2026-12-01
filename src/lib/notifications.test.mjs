@@ -292,3 +292,10 @@ test('bootstrap mescla HTTP e eventos concorrentes sem perder nem duplicar notif
 
     assert.deepEqual(mesclarNotificacoes(http, filaSocket).map(item => item.id), [3, 2, 1]);
 });
+
+test('alertas de estoque direcionam à lista de compras somente com acesso ao estoque',()=>{
+    for(const tipo of ['ESTOQUE_BAIXO','ESTOQUE_ESGOTADO']){
+        assert.equal(destinoNotificacao({tipo},p=>p==='estoque.listar'),'/admin/estoque/reposicao');
+        assert.equal(destinoNotificacao({tipo},()=>false),'/admin/notificacoes');
+    }
+});

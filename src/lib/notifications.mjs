@@ -63,6 +63,9 @@ export function filtrarNotificacoes(notificacoes, { estado = 'todas', tipo = nul
 }
 
 export function destinoNotificacao(notificacao, hasPermission = () => false) {
+    if (['ESTOQUE_BAIXO','ESTOQUE_ESGOTADO'].includes(notificacao?.tipo)) {
+        return hasPermission('estoque.listar') ? '/admin/estoque/reposicao' : '/admin/notificacoes';
+    }
     if (notificacao?.tipo === 'NOVO_PEDIDO') return '/admin/cozinha';
 
     if (notificacao?.tipo === 'PEDIDO_PRONTO') {

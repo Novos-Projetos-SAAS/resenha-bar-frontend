@@ -67,3 +67,19 @@ export async function salvarFicha(id,itens) {
     const {data}=await api.put(base+'/fichas/'+id,{itens});
     return data.data;
 }
+
+export async function listarInventarios(params,signal){
+    const {data}=await api.get(base+'/inventarios',{params,signal});return data.data;
+}
+export async function obterInventario(id,signal){
+    const {data}=await api.get(base+'/inventarios/'+id,{signal});return data.data;
+}
+export async function criarInventario(payload){
+    const {data}=await api.post(base+'/inventarios',payload);return data.data;
+}
+export async function salvarContagens(id,payload){
+    const {data}=await api.put(base+'/inventarios/'+id+'/contagens',payload);return data.data;
+}
+export async function acaoInventario(id,acao,payload){
+    const {data}=await api.patch(base+'/inventarios/'+id+'/'+acao,payload);return data.data;
+}

@@ -83,3 +83,7 @@ export async function salvarContagens(id,payload){
 export async function acaoInventario(id,acao,payload){
     const {data}=await api.patch(base+'/inventarios/'+id+'/'+acao,payload);return data.data;
 }
+
+export async function listarReposicao(params,signal){
+    const {data}=await api.get(base+'/reposicao',{params,signal});return data.data;
+}

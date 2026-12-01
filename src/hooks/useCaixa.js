@@ -101,9 +101,13 @@ export function useCaixa() {
         try {
             setIsVendaLoading(true);
             const resultado = await registrarVendaRapida(dados);
-            await carregarMovimentacoes();
+            await carregarMovimentacoes().catch(()=>{});
 
             const venda = resultado.data?.venda;
+            if(resultado.data?.repetida && venda?.status==="Cancelada"){
+                await fireCaixaAlert({icon:"info",title:"Venda já registrada e cancelada",text:"Nenhuma nova cobrança ou baixa foi realizada."});
+                return true;
+            }
             const pagamentos = resultado.data?.pagamentos || [];
             const resumoPagamentos = pagamentos.length
                 ? pagamentos.map(pagamento => `${pagamento.metodo_pagamento_nome}: <b>${formatCurrency(pagamento.valor)}</b>${Number(pagamento.troco || 0) > 0 ? ` — Troco: <b>${formatCurrency(pagamento.troco)}</b>` : ""}`).join("<br/>")

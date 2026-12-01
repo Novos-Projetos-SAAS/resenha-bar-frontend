@@ -16,7 +16,7 @@ export async function obterVendaPorId(id) {
     return response.data;
 }
 
-export async function cancelarVenda(id, motivo) {
-    const response = await api.patch(`/vendas/${id}/cancelar`, { motivo });
+export async function cancelarVenda(id, motivo, reposicao = {}) {
+    const response = await api.patch(`/vendas/${id}/cancelar`, { motivo, repor_estoque: reposicao.repor_estoque ?? false, motivo_reposicao: reposicao.motivo ?? null });
     return response.data;
 }

@@ -17,10 +17,14 @@ export default function GlobalVendaRapida({ open, onClose }) {
     const finalizarVenda = async dados => {
         try {
             setIsLoading(true);
-            await registrarVendaRapida(dados);
+            const resultado=await registrarVendaRapida(dados);
 
             window.dispatchEvent(new CustomEvent("venda-rapida:concluida"));
 
+            if(resultado?.data?.repetida && resultado.data.venda?.status==="Cancelada"){
+                await Swal.fire({icon:"info",title:"Venda já registrada e cancelada",text:"Nenhuma nova cobrança ou baixa foi realizada.",didOpen:elevarAlerta});
+                return true;
+            }
             agendarFeedbackVendaConcluida({
                 mostrar: opcoes => Swal.fire(opcoes),
                 opcoes: { didOpen: elevarAlerta }

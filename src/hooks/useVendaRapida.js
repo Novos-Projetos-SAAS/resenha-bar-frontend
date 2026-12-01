@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { gerarIdempotencyKey } from "@/lib/public-session.mjs";
 import { listarProdutos } from "@/services/produtos.service";
 import { useMetodosPagamento } from "@/hooks/useMetodosPagamento";
 import { deCentavos, formatarValorInput, paraCentavos, parseMoney } from "@/hooks/venda-rapida.utils";
@@ -9,6 +11,23 @@ const PAGINA_INICIAL = { total_registros: 0, pagina_atual: 1, total_paginas: 1 }
 const criarPagamento = (chave, valor = "") => ({ chave, metodo_pagamento_id: "", valor, valor_recebido: "" });
 
 export function useVendaRapida({ aberto, onFinalizar }) {
+    const { user } = useAuth();
+    const storageKey = user?.id ? 'resenha:venda-rapida:pendente:' + user.id : null;
+    const [recuperacao,setRecuperacao]=useState({chave:null,payload:null,erro:''});
+    const envioLock=useRef(false);
+    const pronta=!!storageKey && recuperacao.chave===storageKey && !recuperacao.erro;
+    const pendente=pronta ? recuperacao.payload : null;
+    const [enviando,setEnviando]=useState(false);
+    useEffect(()=>{
+        if(!aberto||!storageKey)return;
+        try {
+            const raw=localStorage.getItem(storageKey);
+            const payload=raw?JSON.parse(raw):null;
+            if(payload&&(!payload.idempotency_key||!Array.isArray(payload.itens)||!Array.isArray(payload.pagamentos)))throw new Error('Registro inválido.');
+            setRecuperacao({chave:storageKey,payload,erro:''});
+        }catch{setRecuperacao({chave:storageKey,payload:null,erro:'Não foi possível recuperar a tentativa anterior. Confira o histórico de vendas e o armazenamento do navegador.'});}
+    },[aberto,storageKey]);
+
     const [termo, setTermo] = useState("");
     const [pagina, setPagina] = useState(1);
     const [produtos, setProdutos] = useState([]);
@@ -35,7 +54,7 @@ export function useVendaRapida({ aberto, onFinalizar }) {
         try {
             setLoadingCatalogo(true);
             setErroCatalogo("");
-            const resultado = await listarProdutos({ pagina, termo, ativo: "ativos", limite: 10, somenteComPreco: true });
+            const resultado = await listarProdutos({ pagina, termo, ativo: "ativos", limite: 10, somenteComPreco: true, somenteDisponiveis: true });
             const lista = resultado?.data?.produtos || [];
             setProdutos(lista.filter(produto => Number(produto.preco) > 0));
             setPaginacao(resultado?.data?.paginacao || PAGINA_INICIAL);
@@ -159,7 +178,7 @@ export function useVendaRapida({ aberto, onFinalizar }) {
         });
     }, [pagamentos, totalCentavos, totalPagamentosCentavos, metodoEhDinheiro]);
 
-    const podeFinalizar = carrinho.length > 0 && pagamentosValidos;
+    const podeFinalizar = pronta && !pendente && !enviando && carrinho.length > 0 && pagamentosValidos;
 
     const resetar = () => {
         setTermo("");
@@ -174,6 +193,38 @@ export function useVendaRapida({ aberto, onFinalizar }) {
         proximaChavePagamento.current = 2;
     };
 
+    const enviar = async payload => {
+        if(!pronta||envioLock.current)return false;
+        envioLock.current=true;setEnviando(true);
+        try {
+            // Não sobrescrever uma venda pendente de outra janela.
+            const salvo=localStorage.getItem(storageKey);
+            if(salvo&&JSON.parse(salvo).idempotency_key!==payload.idempotency_key){
+                setRecuperacao({chave:storageKey,payload:JSON.parse(salvo),erro:''});
+                return false;
+            }
+            localStorage.setItem(storageKey,JSON.stringify(payload));
+            setRecuperacao({chave:storageKey,payload,erro:''});
+            const sucesso=await onFinalizar(payload);
+            if(sucesso){
+                if(JSON.parse(localStorage.getItem(storageKey)||'null')?.idempotency_key===payload.idempotency_key)localStorage.removeItem(storageKey);
+                setRecuperacao({chave:storageKey,payload:null,erro:''});resetar();
+            }else{await carregarProdutos();}
+            return sucesso;
+        } catch {
+            setRecuperacao(atual=>({...atual,erro:'Falha ao confirmar ou armazenar a tentativa. Reabra a venda rápida e confira o histórico antes de realizar outra venda.'}));
+            return false;
+        } finally {envioLock.current=false;setEnviando(false);}
+    };
+    const descartarPendente = () => {
+        if(!pronta||!pendente||envioLock.current)return;
+        try{
+            if(JSON.parse(localStorage.getItem(storageKey)||'null')?.idempotency_key===pendente.idempotency_key)localStorage.removeItem(storageKey);
+            setRecuperacao({chave:storageKey,payload:null,erro:''});
+        }catch{setRecuperacao(atual=>({...atual,erro:'Não foi possível remover a tentativa pendente.'}));}
+    };
+    const reenviarPendente=()=>pendente?enviar(pendente):Promise.resolve(false);
+
     const finalizar = async () => {
         if (!podeFinalizar) return false;
 
@@ -183,7 +234,8 @@ export function useVendaRapida({ aberto, onFinalizar }) {
             valor_recebido: metodoEhDinheiro(pagamento.metodo_pagamento_id) ? parseMoney(pagamento.valor_recebido) : null
         }));
 
-        const sucesso = await onFinalizar({
+        return enviar({
+            idempotency_key: gerarIdempotencyKey(),
             observacao: observacao.trim() || null,
             pagamentos: pagamentosPayload,
             itens: carrinho.map(item => ({
@@ -193,8 +245,6 @@ export function useVendaRapida({ aberto, onFinalizar }) {
             }))
         });
 
-        if (sucesso) resetar();
-        return sucesso;
     };
 
     return {
@@ -203,6 +253,7 @@ export function useVendaRapida({ aberto, onFinalizar }) {
         prepararRecebimento, metodosPagamento, metodoEhDinheiro, obterTrocoPagamento, loadingMetodosPagamento,
         loadingCatalogo, erroCatalogo, erroOpcoes: erroMetodosPagamento, adicionarProduto, alterarObservacaoItem,
         removerProduto, total, totalCentavos, totalPagamentos: deCentavos(totalPagamentosCentavos), restante,
-        restanteCentavos, pagamentosValidos, podeFinalizar, finalizar, resetar
+        restanteCentavos, pagamentosValidos, podeFinalizar, finalizar, resetar,
+        pronta, pendente, enviando, erroRecuperacao:recuperacao.erro, reenviarPendente, descartarPendente
     };
 }

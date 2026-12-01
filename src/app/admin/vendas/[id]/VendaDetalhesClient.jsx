@@ -65,8 +65,8 @@ export default function VendaDetalhesClient() {
 
         try {
             setCancelando(true);
-            await cancelarVenda(venda.id, resposta.value.trim(), reposicao);
-            await Swal.fire({ icon: "success", title: "Venda cancelada", text: reposicao.repor_estoque ? "Estorno financeiro registrado. O consumo original controlado foi reposto ao estoque." : "Estorno financeiro registrado, sem reposição ao estoque.", confirmButtonColor: "#10b981" });
+            const resultado = await cancelarVenda(venda.id, resposta.value.trim(), reposicao);
+            await Swal.fire({ icon: "success", title: "Venda cancelada", text: resultado?.data?.venda?.estoque_reposto ? "Estorno financeiro registrado. O consumo original controlado foi reposto ao estoque." : "Estorno financeiro registrado, sem reposição ao estoque.", confirmButtonColor: "#10b981" });
             await carregar();
         } catch (error) {
             await Swal.fire({ icon: "error", title: "Não foi possível cancelar", text: error.response?.data?.message || "Erro ao cancelar a venda.", confirmButtonColor: "#ef4444" });

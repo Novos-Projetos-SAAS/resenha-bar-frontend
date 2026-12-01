@@ -1,3 +1,4 @@
+import { gerarIdempotencyKey } from './public-session.mjs';
 import { converterEmbalagens } from './estoque-fichas.mjs';
 export const tiposManuais = {
     INICIAL: ['Estoque inicial','estoque.entrada',1], COMPRA: ['Compra / recebimento','estoque.entrada',1],
@@ -30,7 +31,7 @@ export function montarMovimentacao(form, chave) {
         ocorrido_em: form.ocorrido_em ? new Date(form.ocorrido_em + ':00-03:00').toISOString() : null
     };
 }
-export function chaveNova() { return globalThis.crypto.randomUUID(); }
+export function chaveNova(cryptoImpl = globalThis.crypto) { return gerarIdempotencyKey(cryptoImpl); }
 export function formatarData(valor) {
     if (!valor) return '—';
     return new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(new Date(valor));

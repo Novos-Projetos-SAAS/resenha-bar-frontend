@@ -279,3 +279,12 @@
         gap: 0.25rem;
     }
 }
+
+.unread[data-type="ESTOQUE_BAIXO"] {
+    border-left-color: var(--brand-orange);
+    background: rgba(var(--brand-orange-rgb), 0.12);
+}
+.unread[data-type="ESTOQUE_ESGOTADO"] {
+    border-left-color: #b91c1c;
+    background: rgba(185, 28, 28, 0.10);
+}

@@ -23,7 +23,9 @@ const FILTROS_ESTADO = [
 const FILTROS_TIPO = [
     ["NOVO_PEDIDO", "Novo pedido"],
     ["PEDIDO_PRONTO", "Pedido pronto"],
-    ["CONTA_SOLICITADA", "Conta solicitada"]
+    ["CONTA_SOLICITADA", "Conta solicitada"],
+    ["ESTOQUE_BAIXO", "Estoque baixo"],
+    ["ESTOQUE_ESGOTADO", "Estoque esgotado"]
 ];
 
 const CAMPOS_PREFERENCIA = [
@@ -97,7 +99,7 @@ export default function NotificacoesPage() {
             <header className={styles.header}>
                 <div>
                     <h1 className={styles.pageTitle}>Central de notificações</h1>
-                    <p>Acompanhe os avisos operacionais dos últimos 30 dias.</p>
+                    <p>Acompanhe os avisos dos últimos 30 dias e alertas de estoque ainda pendentes.</p>
                 </div>
             </header>
 

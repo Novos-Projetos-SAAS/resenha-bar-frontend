@@ -6,7 +6,7 @@ import {listarMercadorias,listarInventarios,obterInventario,criarInventario,salv
 import {gerarIdempotencyKey} from '@/lib/public-session.mjs';
 import {normalizarContagem,diferencaContagem} from '@/lib/estoque-inventario.mjs';
 import {formatarQuantidade} from '@/lib/estoque-cadastro.mjs';
-import { confirmarEstoque, useErroEstoque } from '@/lib/estoque-feedback';
+import { confirmarEstoque, useErroEstoque, validarCampoEstoque } from '@/lib/estoque-feedback';
 import { useBuscaEstoque } from '@/hooks/useBuscaEstoque';
 import styles from '../Estoque.module.css';
 
@@ -113,7 +113,7 @@ export default function InventarioClient(){
     const inv=detalhe?.inventario,aberto=inv?.status==='ABERTO';
     const desatualizado=detalhe?.itens.some(i=>i.referencia_desatualizada);
     const incompleto=detalhe?.itens.some(i=>i.contagem===null);
-    return <section className={styles.container}>
+    return <section className={styles.container} onInvalidCapture={validarCampoEstoque}>
         <header className={styles.header}><div><h1>Inventário físico</h1><p>Compare a contagem física com o saldo registrado no sistema.</p></div><div className={styles.actions}><Link href="/admin/estoque">Voltar ao estoque</Link><button className={styles.primary} disabled={ocupado||novo} onClick={abrirNovo}>Novo inventário</button></div></header>
         {erro&&<p className={styles.error} role="alert">{erro}</p>}{aviso&&<p role="status">{aviso}</p>}
         {novo&&<section className={styles.panel}>

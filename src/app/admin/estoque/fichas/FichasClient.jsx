@@ -5,7 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { listarMercadorias, listarFichas, obterFicha, salvarFicha, listarEmbalagens, criarEmbalagem, statusEmbalagem } from '@/services/estoque.service';
 import { formatarQuantidade } from '@/lib/estoque-cadastro.mjs';
 import { normalizarConsumo } from '@/lib/estoque-fichas.mjs';
-import { confirmarEstoque, useErroEstoque } from '@/lib/estoque-feedback';
+import { confirmarEstoque, useErroEstoque, validarCampoEstoque } from '@/lib/estoque-feedback';
 import { useBuscaEstoque } from '@/hooks/useBuscaEstoque';
 import styles from '../Estoque.module.css';
 
@@ -98,9 +98,9 @@ export default function FichasClient(){
             await salvarFicha(produto.id,itens);setAlterado(false);setAviso('Ficha técnica salva.');
         });
     }
-    return <section className={styles.container}>
+    return <section className={styles.container} onInvalidCapture={validarCampoEstoque}>
         <header className={styles.header}><div><h1>Embalagens e fichas técnicas</h1><p>Configure unidades de compra e consumo por produto vendido.</p></div><Link href="/admin/estoque">Voltar ao estoque</Link></header>
-        <nav className={styles.actions} aria-label="Configuração de estoque">
+        <nav className={styles.tabs} aria-label="Configuração de estoque">
             <button className={aba==='fichas'?styles.primary:styles.secondary} aria-pressed={aba==='fichas'} disabled={ocupado} onClick={()=>mudarAba('fichas')}>Fichas técnicas</button>
             <button className={aba==='embalagens'?styles.primary:styles.secondary} aria-pressed={aba==='embalagens'} disabled={ocupado} onClick={()=>mudarAba('embalagens')}>Embalagens</button>
         </nav>

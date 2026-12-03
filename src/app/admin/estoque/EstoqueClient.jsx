@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import { listarMercadorias, resumoEstoque, opcoesEstoque, salvarMercadoria, statusMercadoria, salvarCategoriaEstoque, statusCategoriaEstoque } from '@/services/estoque.service';
 import { unidadesEstoque, formularioMercadoria, payloadMercadoria, formatarQuantidade } from '@/lib/estoque-cadastro.mjs';
-import { confirmarEstoque, useErroEstoque } from '@/lib/estoque-feedback';
+import { confirmarEstoque, useErroEstoque, validarCampoEstoque } from '@/lib/estoque-feedback';
 import { useBuscaEstoque } from '@/hooks/useBuscaEstoque';
 import styles from './Estoque.module.css';
 
@@ -114,7 +114,7 @@ export default function EstoqueClient() {
     const opcoesVisiveis = (lista, id) => lista.filter(o => o.ativo || String(o.id) === id);
 
     return (
-        <section className={styles.container}>
+        <section className={styles.container} onInvalidCapture={validarCampoEstoque}>
             <header className={styles.header}>
                 <div><h1>Estoque</h1><p>Mercadorias, insumos e níveis de reposição.</p></div>
                 <Link href="/admin/estoque/fichas">Embalagens e fichas técnicas</Link>

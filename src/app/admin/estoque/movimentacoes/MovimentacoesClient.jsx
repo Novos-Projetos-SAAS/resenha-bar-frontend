@@ -6,7 +6,7 @@ import { listarMercadorias, opcoesEstoque, registrarMovimentacao, listarMoviment
 import { tiposManuais, tiposHistorico, origens, montarMovimentacao, chaveNova, formatarData } from '@/lib/estoque-movimentacoes.mjs';
 import { converterEmbalagens } from '@/lib/estoque-fichas.mjs';
 import { formatarQuantidade } from '@/lib/estoque-cadastro.mjs';
-import { confirmarEstoque, useErroEstoque } from '@/lib/estoque-feedback';
+import { confirmarEstoque, useErroEstoque, validarCampoEstoque } from '@/lib/estoque-feedback';
 import { useBuscaEstoque } from '@/hooks/useBuscaEstoque';
 import styles from '../Estoque.module.css';
 
@@ -141,7 +141,7 @@ export default function MovimentacoesClient({ itemInicial = '' }) {
     }
     const tiposPermitidos = tipos.map(([k])=>k);
     const ativo = tiposPermitidos.includes(form.tipo);
-    return <section className={styles.container}>
+    return <section className={styles.container} onInvalidCapture={validarCampoEstoque}>
         <header className={styles.header}><div><h1>Movimentações de estoque</h1><p>Entradas, saídas, ajustes e rastreabilidade.</p></div><Link href="/admin/estoque">Voltar ao estoque</Link></header>
         {!!tipos.length&&podeListar&&podeHistorico&&<nav className={styles.tabs} aria-label="Movimentações">
             <button type="button" className={aba==='registro'?styles.primary:styles.secondary} aria-pressed={aba==='registro'} onClick={()=>setAba('registro')}>Registrar movimentação</button>

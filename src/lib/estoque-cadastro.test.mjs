@@ -24,3 +24,13 @@ test('exibe decimais sem perda de precisão', () => {
     assert.equal(formatarQuantidade('12.000'), '12');
     assert.equal(formatarQuantidade(null), '—');
 });
+
+test('edição aceita zeros decimais de registros PostgreSQL e custo com vírgula', async () => {
+    const { formularioMercadoria, payloadMercadoria, normalizarDecimal } = await import('./estoque-cadastro.mjs');
+    const f = formularioMercadoria({nome:'Cerveja',unidade:'UN',estoque_minimo:'4.000',estoque_ideal:'24.000',custo_unitario:'10.0000'});
+    assert.equal(f.estoque_minimo,'4');
+    assert.equal(payloadMercadoria({...f,estoque_minimo:'4.000',custo_unitario:'10,0000'},true).estoque_minimo,'4');
+    assert.equal(payloadMercadoria({...f,custo_unitario:'10,0000'},true).custo_unitario,'10');
+    assert.throws(()=>normalizarDecimal('4,001',0));
+    assert.throws(()=>normalizarDecimal('1,23456',4));
+});

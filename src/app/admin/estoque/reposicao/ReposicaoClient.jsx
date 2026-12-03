@@ -4,7 +4,7 @@ import Link from 'next/link';
 import {listarReposicao,opcoesEstoque} from '@/services/estoque.service';
 import {formatarQuantidade} from '@/lib/estoque-cadastro.mjs';
 import {textoListaCompras} from '@/lib/estoque-reposicao.mjs';
-import { confirmarEstoque, useErroEstoque } from '@/lib/estoque-feedback';
+import { confirmarEstoque, useErroEstoque, validarCampoEstoque } from '@/lib/estoque-feedback';
 import { useBuscaEstoque } from '@/hooks/useBuscaEstoque';
 import styles from '../Estoque.module.css';
 
@@ -71,7 +71,7 @@ export default function ReposicaoClient(){
         }catch(e){if(!c.signal.aborted)setAviso(e?.response?.data?.message||e.message||'Falha ao copiar a lista.');}
         finally{setCopiando(false);}
     }
-    return <section className={styles.container}>
+    return <section className={styles.container} onInvalidCapture={validarCampoEstoque}>
         <header className={styles.header}><div><h1>Lista de compras</h1><p>Mercadorias ativas que atingiram o estoque mínimo ou estão esgotadas.</p></div><div className={styles.actions}><Link href="/admin/estoque">Voltar ao estoque</Link><button className={styles.secondary} disabled={carregando||copiando} onClick={recarregar}>Atualizar</button><button className={styles.primary} disabled={!total||carregando||copiando||!!erro} onClick={copiar}>{copiando?'Preparando...':'Copiar lista filtrada'}</button></div></header>
         <section className={styles.panel}>
             <form className={styles.filters} onSubmit={e=>e.preventDefault()}>

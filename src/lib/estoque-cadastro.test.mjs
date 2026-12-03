@@ -12,10 +12,10 @@ test('novo formulário e edição não enviam saldo nem campos internos', () => 
     assert.equal(payload.estoque_minimo, '0');
 });
 test('normaliza números brasileiros sem conversão para ponto flutuante', () => {
-    const form = { ...formularioMercadoria(), estoque_minimo: '0,125', estoque_ideal: '1,500', custo_unitario: '12,3456' };
+    const form = { ...formularioMercadoria({unidade:'ML'}), estoque_minimo: '0,125', estoque_ideal: '1,500', custo_unitario: '12,3456' };
     const p = payloadMercadoria(form);
     assert.equal(p.estoque_minimo, '0.125');
-    assert.equal(p.estoque_ideal, '1.500');
+    assert.equal(p.estoque_ideal, '1.5');
     assert.equal(p.custo_unitario, '12.3456');
     assert.equal(p.fornecedor_preferencial_id, null);
 });

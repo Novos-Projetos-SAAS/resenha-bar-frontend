@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { listarFornecedores, consultarCnpj, salvarFornecedor, alterarStatusFornecedor } from '@/services/fornecedores.service';
-import { confirmarEstoque, useErroEstoque } from '@/lib/estoque-feedback';
+import { confirmarEstoque, useErroEstoque, validarCampoEstoque } from '@/lib/estoque-feedback';
 import { useBuscaEstoque } from '@/hooks/useBuscaEstoque';
 import styles from './Fornecedores.module.css';
 
@@ -63,6 +63,7 @@ export default function FornecedoresClient() {
         consulta.current?.abort(); setConsultando(false); setForm(null); setErroForm(''); setAviso('');
     }
     function editar(chave, valor) {
+        setErroForm('');
         if (chave === 'cnpj') { consulta.current?.abort(); setConsultando(false); setAviso(''); }
         setForm(f => ({ ...f, [chave]: valor }));
     }
@@ -104,7 +105,7 @@ export default function FornecedoresClient() {
         finally { lock.current = false; setOcupado(false); }
     }
     return (
-        <section className={styles.container}>
+        <section className={styles.container} onInvalidCapture={validarCampoEstoque}>
             <header className={styles.header}>
                 <div><h1>Fornecedores</h1><p>Gerencie os contatos e dados cadastrais de seus fornecedores.</p></div>
                 {podeGerenciar && <button className={styles.primary} disabled={ocupado} onClick={() => abrir(null)}>Novo fornecedor</button>}

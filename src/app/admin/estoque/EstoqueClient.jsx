@@ -5,12 +5,13 @@ import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import { listarMercadorias, resumoEstoque, opcoesEstoque, salvarMercadoria, statusMercadoria, salvarCategoriaEstoque, statusCategoriaEstoque } from '@/services/estoque.service';
 import { unidadesEstoque, formularioMercadoria, payloadMercadoria, formatarQuantidade } from '@/lib/estoque-cadastro.mjs';
+import { confirmarEstoque, useErroEstoque, validarCampoEstoque } from '@/lib/estoque-feedback';
+import { useBuscaEstoque } from '@/hooks/useBuscaEstoque';
 import styles from './Estoque.module.css';
 
 const rotulos = { ESGOTADO: 'Esgotado', BAIXO: 'Estoque baixo', ADEQUADO: 'Adequado' };
-const msg = e => e?.response?.data?.message || 'Não foi possível concluir a operação. Tente novamente.';
+const msg = e => e?.response?.data?.message || e?.message || 'Não foi possível concluir a operação. Tente novamente.';
 const filtroInicial = { termo: '', ativo: 'true', situacao: '', categoria_id: '', pagina: 1, limite: 10 };
-const decimal = (valor, casas) => valor === '' || new RegExp('^\\d+(?:[.,]\\d{0,' + casas + '})?$').test(valor);
 
 export default function EstoqueClient() {
     const { hasPermission } = useAuth();
@@ -62,6 +63,8 @@ export default function EstoqueClient() {
         return () => c.abort();
     }, [revisao]);
 
+    useBuscaEstoque(termo, valor => { if (valor.trim() !== filtros.termo) filtrar('termo', valor.trim()); });
+    useErroEstoque(erroForm, erroCategoria, erroLista, erroOpcoes, erroResumo);
     function filtrar(chave, valor) {
         setCarregando(true); setErroLista(''); setFiltros(f => ({ ...f, [chave]: valor, pagina: chave === 'pagina' ? valor : 1 }));
     }
@@ -87,19 +90,13 @@ export default function EstoqueClient() {
     }
     async function salvar(e) {
         e.preventDefault(); setErroForm('');
-        const casas = form.unidade === 'UN' ? 0 : 3;
-        for (const campo of ['estoque_minimo','estoque_ideal','custo_unitario']) {
-            const valor = form[campo].trim();
-            const max = campo === 'custo_unitario' ? 4 : casas;
-            if (!(max === 0 ? valor === '' || /^\d+$/.test(valor) : decimal(valor, max))) { setErroForm('Confira as quantidades e o custo informado.'); return; }
-        }
         await executar(async () => {
             await salvarMercadoria(itemId, payloadMercadoria(form, !!itemId));
             fecharForm(); setAviso('Mercadoria salva com sucesso.'); recarregar();
         }, setErroForm);
     }
     async function mudarStatus(item) {
-        if (!window.confirm(item.ativo ? 'Inativar esta mercadoria?' : 'Reativar esta mercadoria?')) return;
+        if (!await confirmarEstoque(item.ativo ? 'Inativar esta mercadoria?' : 'Reativar esta mercadoria?')) return;
         setErroLista('');
         await executar(async () => {
             await statusMercadoria(item.id, !item.ativo); setAviso('Situação da mercadoria atualizada.'); recarregar();
@@ -110,14 +107,14 @@ export default function EstoqueClient() {
         await executar(async () => { await salvarCategoriaEstoque(catId, catNome); setCatId(null); setCatNome(''); recarregar(); }, setErroCategoria);
     }
     async function mudarCat(c) {
-        if (!window.confirm(c.ativo ? 'Inativar esta categoria?' : 'Reativar esta categoria?')) return;
+        if (!await confirmarEstoque(c.ativo ? 'Inativar esta categoria?' : 'Reativar esta categoria?')) return;
         setErroCategoria('');
         await executar(async () => { await statusCategoriaEstoque(c.id, !c.ativo); recarregar(); }, setErroCategoria);
     }
     const opcoesVisiveis = (lista, id) => lista.filter(o => o.ativo || String(o.id) === id);
 
     return (
-        <section className={styles.container}>
+        <section className={styles.container} onInvalidCapture={validarCampoEstoque}>
             <header className={styles.header}>
                 <div><h1>Estoque</h1><p>Mercadorias, insumos e níveis de reposição.</p></div>
                 <Link href="/admin/estoque/fichas">Embalagens e fichas técnicas</Link>
@@ -168,9 +165,8 @@ export default function EstoqueClient() {
                 <div className={styles.actions}><button className={styles.primary} disabled={ocupado}>{ocupado ? 'Salvando...' : 'Salvar mercadoria'}</button><button type="button" className={styles.secondary} disabled={ocupado} onClick={fecharForm}>Cancelar</button></div>
             </form>}
             <section className={styles.panel}>
-                <form className={styles.filters} onSubmit={e => { e.preventDefault(); filtrar('termo',termo.trim()); }}>
-                    <label>Buscar<input value={termo} maxLength={160} placeholder="Nome ou código" onChange={e => setTermo(e.target.value)} /></label>
-                    <button className={styles.secondary}>Buscar</button>
+                <form className={styles.filters} onSubmit={e => e.preventDefault()}>
+                    <label>Buscar<input value={termo} maxLength={160} placeholder="Digite nome ou código…" onChange={e => setTermo(e.target.value)} /></label>
                     <label>Categoria<select value={filtros.categoria_id} onChange={e => filtrar('categoria_id',e.target.value)}><option value="">Todas</option>{opcoes.categorias.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></label>
                     <label>Cadastro<select value={filtros.ativo} onChange={e => filtrar('ativo',e.target.value)}><option value="true">Ativos</option><option value="false">Inativos</option><option value="">Todos</option></select></label>
                     <label>Saldo<select value={filtros.situacao} onChange={e => filtrar('situacao',e.target.value)}><option value="">Todos</option>{Object.entries(rotulos).map(([k,v]) => <option key={k} value={k}>{v}</option>)}</select></label>

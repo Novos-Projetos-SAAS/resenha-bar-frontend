@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { listarFornecedores, consultarCnpj, salvarFornecedor, alterarStatusFornecedor } from '@/services/fornecedores.service';
+import { confirmarEstoque, useErroEstoque, validarCampoEstoque } from '@/lib/estoque-feedback';
+import { useBuscaEstoque } from '@/hooks/useBuscaEstoque';
 import styles from './Fornecedores.module.css';
 
 const campos = [
@@ -11,7 +13,7 @@ const campos = [
     ['contato', 'Representante / contato', 120], ['inscricao_estadual', 'Inscrição estadual', 40]
 ];
 const camposEndereco = [['logradouro','Logradouro',180],['numero','Número',30],['complemento','Complemento',120],['bairro','Bairro',100],['cidade','Cidade',100],['uf','UF',2],['cep','CEP',10]];
-const vazio = () => ({ cnpj: '', nome: '', nome_fantasia: '', telefone: '', email: '', contato: '', inscricao_estadual: '', observacoes: '', endereco: {} });
+const vazio = () => ({ cnpj: '', cpf: '', nome: '', nome_fantasia: '', telefone: '', email: '', contato: '', inscricao_estadual: '', observacoes: '', endereco: {} });
 const mensagem = erro => erro?.response?.data?.message || 'Não foi possível concluir a operação. Tente novamente.';
 
 export default function FornecedoresClient() {
@@ -46,19 +48,22 @@ export default function FornecedoresClient() {
     }, [busca, ativo, pagina, revisao]);
 
     useEffect(() => () => consulta.current?.abort(), []);
+    useBuscaEstoque(termo, valor => { if (valor.trim() !== busca) { setCarregando(true); setErroLista(''); setBusca(valor.trim()); setPagina(1); } });
+    useErroEstoque(erroForm, erroLista);
     function recarregar() {
         setCarregando(true); setErroLista(''); setRevisao(n => n + 1);
     }
     function abrir(registro) {
         consulta.current?.abort();
         setConsultando(false); setErroForm(''); setAviso('');
-        setForm(registro ? { id: registro.id, ...Object.fromEntries(['cnpj', ...campos.map(c => c[0]), 'observacoes'].map(k => [k, registro[k] ?? ''])), endereco: registro.endereco || {} } : vazio());
+        setForm(registro ? { id: registro.id, ...Object.fromEntries(['cnpj', 'cpf', ...campos.map(c => c[0]), 'observacoes'].map(k => [k, registro[k] ?? ''])), endereco: registro.endereco || {} } : vazio());
         setTimeout(() => tituloForm.current?.focus(), 0);
     }
     function fechar() {
         consulta.current?.abort(); setConsultando(false); setForm(null); setErroForm(''); setAviso('');
     }
     function editar(chave, valor) {
+        setErroForm('');
         if (chave === 'cnpj') { consulta.current?.abort(); setConsultando(false); setAviso(''); }
         setForm(f => ({ ...f, [chave]: valor }));
     }
@@ -85,6 +90,7 @@ export default function FornecedoresClient() {
     async function salvar(e) {
         e.preventDefault();
         if (lock.current || consultando) return;
+        if (!form.cpf.trim() && !form.cnpj.trim()) { setErroForm('Informe CPF ou CNPJ para identificar o fornecedor.'); return; }
         lock.current = true; setOcupado(true); setErroForm('');
         const { id, ...dados } = form;
         try { await salvarFornecedor(id, dados); fechar(); recarregar(); }
@@ -92,23 +98,24 @@ export default function FornecedoresClient() {
         finally { lock.current = false; setOcupado(false); }
     }
     async function mudarStatus(registro) {
-        if (lock.current || !window.confirm(registro.ativo ? 'Inativar este fornecedor?' : 'Reativar este fornecedor?')) return;
+        if (lock.current || !await confirmarEstoque(registro.ativo ? 'Inativar este fornecedor?' : 'Reativar este fornecedor?')) return;
         lock.current = true; setOcupado(true);
         try { await alterarStatusFornecedor(registro.id, !registro.ativo); recarregar(); }
         catch (e) { setErroLista(mensagem(e)); }
         finally { lock.current = false; setOcupado(false); }
     }
     return (
-        <section className={styles.container}>
+        <section className={styles.container} onInvalidCapture={validarCampoEstoque}>
             <header className={styles.header}>
                 <div><h1>Fornecedores</h1><p>Gerencie os contatos e dados cadastrais de seus fornecedores.</p></div>
                 {podeGerenciar && <button className={styles.primary} disabled={ocupado} onClick={() => abrir(null)}>Novo fornecedor</button>}
             </header>
             {form && podeGerenciar && <form className={styles.panel} onSubmit={salvar}>
                 <h2 ref={tituloForm} tabIndex={-1}>{form.id ? 'Editar fornecedor' : 'Novo fornecedor'}</h2>
-                <p>Somente o nome é obrigatório. A consulta preenche os campos vazios.</p>
+                <p>Informe o nome e pelo menos um documento válido (CPF ou CNPJ). A consulta de CNPJ preenche os campos vazios.</p>
                 <fieldset disabled={ocupado} className={styles.fields}>
-                    <label>CNPJ (opcional)<input value={form.cnpj} maxLength={18} onChange={e => editar('cnpj', e.target.value)} autoComplete="off" /></label>
+                    <label>CPF<input value={form.cpf} maxLength={14} inputMode="numeric" placeholder="000.000.000-00" onChange={e => editar('cpf', e.target.value)} autoComplete="off" /></label>
+                    <label>CNPJ<input value={form.cnpj} maxLength={18} onChange={e => editar('cnpj', e.target.value)} autoComplete="off" /></label>
                     {podeConsultar && <button type="button" className={styles.secondary} disabled={consultando || !form.cnpj.trim()} onClick={buscarCnpj}>{consultando ? 'Consultando...' : 'Consultar CNPJ'}</button>}
                     {campos.map(([k, rotulo, max]) => <label key={k}>{rotulo}{k === 'nome' ? ' *' : ''}<input type={k === 'email' ? 'email' : k === 'telefone' ? 'tel' : 'text'} maxLength={max} required={k === 'nome'} value={form[k]} onChange={e => editar(k, e.target.value)} /></label>)}
                 </fieldset>
@@ -122,15 +129,14 @@ export default function FornecedoresClient() {
                 <div className={styles.actions}><button type="submit" className={styles.primary} disabled={ocupado || consultando}>{ocupado ? 'Salvando...' : 'Salvar fornecedor'}</button><button type="button" className={styles.secondary} disabled={ocupado} onClick={fechar}>Cancelar</button></div>
             </form>}
             <div className={styles.panel}>
-                <form className={styles.filters} onSubmit={e => { e.preventDefault(); if (busca === termo.trim() && pagina === 1) recarregar(); else { setCarregando(true); setErroLista(''); setBusca(termo.trim()); setPagina(1); } }}>
-                    <label>Buscar fornecedor<input value={termo} maxLength={160} placeholder="Nome ou CNPJ" onChange={e => setTermo(e.target.value)} /></label>
-                    <button className={styles.secondary}>Buscar</button>
+                <form className={styles.filters} onSubmit={e => e.preventDefault()}>
+                    <label>Buscar fornecedor<input value={termo} maxLength={160} placeholder="Digite nome, CPF ou CNPJ…" onChange={e => setTermo(e.target.value)} /></label>
                     <label>Situação<select value={ativo} onChange={e => { setAtivo(e.target.value); setPagina(1); setCarregando(true); setErroLista(''); }}><option value="true">Ativos</option><option value="false">Inativos</option><option value="">Todos</option></select></label>
                 </form>
                 {erroLista && <p className={styles.error} role="alert">{erroLista} <button className={styles.secondary} onClick={recarregar}>Tentar novamente</button></p>}
                 {carregando ? <p role="status">Carregando fornecedores...</p> : !lista.length ? <p>Nenhum fornecedor encontrado.</p> :
-                    <div className={styles.tableWrap}><table><thead><tr><th>Fornecedor</th><th>CNPJ</th><th>Contato</th><th>Situação</th>{podeGerenciar && <th>Ações</th>}</tr></thead><tbody>
-                        {lista.map(f => <tr key={f.id}><td><strong>{f.nome}</strong>{f.nome_fantasia && <small>{f.nome_fantasia}</small>}</td><td>{f.cnpj || '—'}</td><td>{f.telefone || f.email || '—'}</td><td>{f.ativo ? 'Ativo' : 'Inativo'}</td>{podeGerenciar && <td><div className={styles.actions}><button className={styles.secondary} disabled={ocupado} onClick={() => abrir(f)}>Editar</button><button className={styles.secondary} disabled={ocupado} onClick={() => mudarStatus(f)}>{f.ativo ? 'Inativar' : 'Reativar'}</button></div></td>}</tr>)}
+                    <div className={styles.tableWrap}><table><thead><tr><th>Fornecedor</th><th>Documento</th><th>Contato</th><th>Situação</th>{podeGerenciar && <th>Ações</th>}</tr></thead><tbody>
+                        {lista.map(f => <tr key={f.id}><td><strong>{f.nome}</strong>{f.nome_fantasia && <small>{f.nome_fantasia}</small>}</td><td>{f.cnpj && <div>CNPJ: {f.cnpj}</div>}{f.cpf && <div>CPF: {f.cpf}</div>}{!f.cnpj && !f.cpf && <span className={styles.baixo}>Regularizar documento</span>}</td><td>{f.telefone || f.email || '—'}</td><td>{f.ativo ? 'Ativo' : 'Inativo'}</td>{podeGerenciar && <td><div className={styles.actions}><button className={styles.secondary} disabled={ocupado} onClick={() => abrir(f)}>Editar</button><button className={styles.secondary} disabled={ocupado} onClick={() => mudarStatus(f)}>{f.ativo ? 'Inativar' : 'Reativar'}</button></div></td>}</tr>)}
                     </tbody></table></div>}
                 <div className={styles.pagination}><button className={styles.secondary} disabled={pagina <= 1 || carregando} onClick={() => { setPagina(p => p - 1); setCarregando(true); setErroLista(''); }}>Anterior</button><span>Página {pagina} de {total}</span><button className={styles.secondary} disabled={pagina >= total || carregando} onClick={() => { setPagina(p => p + 1); setCarregando(true); setErroLista(''); }}>Próxima</button></div>
             </div>

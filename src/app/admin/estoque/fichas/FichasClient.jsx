@@ -5,6 +5,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { listarMercadorias, listarFichas, obterFicha, salvarFicha, listarEmbalagens, criarEmbalagem, statusEmbalagem } from '@/services/estoque.service';
 import { formatarQuantidade } from '@/lib/estoque-cadastro.mjs';
 import { normalizarConsumo } from '@/lib/estoque-fichas.mjs';
+import { confirmarEstoque, useErroEstoque, validarCampoEstoque } from '@/lib/estoque-feedback';
+import { useBuscaEstoque } from '@/hooks/useBuscaEstoque';
 import styles from '../Estoque.module.css';
 
 const mensagem=e=>e?.response?.data?.message||e.message||'Falha na operação.';
@@ -16,6 +18,8 @@ function Busca({titulo,consulta,selecionar,revisao=0}) {
     const [lista,setLista]=useState([]);
     const [erro,setErro]=useState('');
     const [carregando,setCarregando]=useState(true);
+    useBuscaEstoque(termo, valor=>{if(valor.trim()!==filtro){setCarregando(true);setFiltro(valor.trim());setPagina(1);}});
+    useErroEstoque(erro);
     useEffect(()=>{
         const c=new AbortController();
         consulta({termo:filtro,ativo:'true',pagina,limite:10},c.signal).then(d=>{
@@ -25,8 +29,8 @@ function Busca({titulo,consulta,selecionar,revisao=0}) {
     },[consulta,filtro,pagina,revisao]);
     return <section className={styles.panel}>
         <h3>{titulo}</h3>
-        <form className={styles.filters} onSubmit={e=>{e.preventDefault();if(filtro!==termo.trim()||pagina!==1)setCarregando(true);setFiltro(termo.trim());setPagina(1);}}>
-            <label>Buscar pelo nome<input maxLength={160} value={termo} onChange={e=>setTermo(e.target.value)}/></label><button className={styles.secondary}>Buscar</button>
+        <form className={styles.filters} onSubmit={e=>e.preventDefault()}>
+            <label>Buscar pelo nome<input maxLength={160} value={termo} onChange={e=>setTermo(e.target.value)}/></label>
         </form>
         {erro&&<p role="alert">{erro}</p>}
         {carregando?<p role="status">Carregando...</p>:!lista.length?<p>Nenhum registro encontrado.</p>:lista.map(i=><div className={styles.categoryRow} key={i.id}><div><strong>{i.nome}</strong><p>{i.unidade?formatarQuantidade(i.saldo)+' '+i.unidade:i.controlado?'Disponível: '+formatarQuantidade(i.disponibilidade):'Sem controle de estoque'}</p></div><button type="button" className={styles.secondary} onClick={()=>selecionar(i)}>Selecionar</button></div>)}
@@ -48,6 +52,7 @@ export default function FichasClient(){
     const [aviso,setAviso]=useState('');
     const [ocupado,setOcupado]=useState(false);
     const [alterado,setAlterado]=useState(false);
+    useErroEstoque(erro);
     const lock=useRef(false);
     useEffect(()=>{
         if(!produto)return;
@@ -61,14 +66,14 @@ export default function FichasClient(){
         listarEmbalagens(mercadoria.id,c.signal).then(d=>{if(!c.signal.aborted)setEmbalagens(d);}).catch(e=>{if(!c.signal.aborted)setErro(mensagem(e));});
         return ()=>c.abort();
     },[mercadoria,revisao]);
-    function mudarAba(proxima){
+    async function mudarAba(proxima){
         if(proxima===aba||ocupado)return;
-        if(alterado&&!window.confirm('Descartar alterações não salvas da ficha?'))return;
+        if(alterado&&!await confirmarEstoque('Descartar alterações não salvas da ficha?'))return;
         if(alterado){setProduto(null);setFicha(null);setAlterado(false);}
         setErro('');setAviso('');setAba(proxima);
     }
-    function escolherProduto(p){
-        if(ocupado||(alterado&&!window.confirm('Descartar alterações não salvas da ficha?')))return;
+    async function escolherProduto(p){
+        if(ocupado||(alterado&&!await confirmarEstoque('Descartar alterações não salvas da ficha?')))return;
         setProduto(p);setFicha(null);setAlterado(false);setErro('');setAviso('');
     }
     function escolherMercadoria(i){
@@ -84,18 +89,18 @@ export default function FichasClient(){
         lock.current=true;setOcupado(true);setErro('');setAviso('');
         try{await fn();setRevisao(n=>n+1);}catch(e){setErro(mensagem(e));}finally{lock.current=false;setOcupado(false);}
     }
-    function salvar(e){
+    async function salvar(e){
         e.preventDefault();
         if(!ficha||!produto||!editar)return;
-        if(!ficha.itens.length&&!window.confirm('Salvar ficha vazia? O produto ficará sem controle de estoque.'))return;
+        if(!ficha.itens.length&&!await confirmarEstoque('Salvar ficha vazia? O produto ficará sem controle de estoque.'))return;
         void executar(async()=>{
             const itens=ficha.itens.map(i=>({item_estoque_id:i.item_estoque_id,quantidade:normalizarConsumo(i.quantidade,i.unidade)}));
             await salvarFicha(produto.id,itens);setAlterado(false);setAviso('Ficha técnica salva.');
         });
     }
-    return <section className={styles.container}>
+    return <section className={styles.container} onInvalidCapture={validarCampoEstoque}>
         <header className={styles.header}><div><h1>Embalagens e fichas técnicas</h1><p>Configure unidades de compra e consumo por produto vendido.</p></div><Link href="/admin/estoque">Voltar ao estoque</Link></header>
-        <nav className={styles.actions} aria-label="Configuração de estoque">
+        <nav className={styles.tabs} aria-label="Configuração de estoque">
             <button className={aba==='fichas'?styles.primary:styles.secondary} aria-pressed={aba==='fichas'} disabled={ocupado} onClick={()=>mudarAba('fichas')}>Fichas técnicas</button>
             <button className={aba==='embalagens'?styles.primary:styles.secondary} aria-pressed={aba==='embalagens'} disabled={ocupado} onClick={()=>mudarAba('embalagens')}>Embalagens</button>
         </nav>

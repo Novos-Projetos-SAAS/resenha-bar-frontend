@@ -6,6 +6,8 @@ import {listarMercadorias,listarInventarios,obterInventario,criarInventario,salv
 import {gerarIdempotencyKey} from '@/lib/public-session.mjs';
 import {normalizarContagem,diferencaContagem} from '@/lib/estoque-inventario.mjs';
 import {formatarQuantidade} from '@/lib/estoque-cadastro.mjs';
+import { confirmarEstoque, useErroEstoque, validarCampoEstoque } from '@/lib/estoque-feedback';
+import { useBuscaEstoque } from '@/hooks/useBuscaEstoque';
 import styles from '../Estoque.module.css';
 
 const msg=e=>e?.response?.data?.message||e?.message||'Não foi possível concluir a operação.';
@@ -43,18 +45,20 @@ export default function InventarioClient(){
         return ()=>c.abort();
     },[novo,busca,paginaBusca]);
     useEffect(()=>()=>req.current?.abort(),[]);
+    useBuscaEstoque(termo, valor=>{if(valor.trim()!==busca){setBusca(valor.trim());setPaginaBusca(1);}});
+    useErroEstoque(erro,erroBusca,erroLista);
     function aplicar(d){
         setDetalhe(d);setValores(Object.fromEntries(d.itens.map(i=>[i.item_estoque_id,i.contagem??''])));
     }
     const modificado=!!detalhe?.itens.some(i=>String(i.contagem??'')!==String(valores[i.item_estoque_id]??''));
-    const sairSeguro=()=>!modificado||window.confirm('Descartar contagens ainda não salvas?');
+    const sairSeguro=async()=>!modificado||await confirmarEstoque('Descartar contagens ainda não salvas?');
     async function executar(fn){
         if(lock.current)return;
         lock.current=true;setOcupado(true);setErro('');setAviso('');
         try{await fn();}catch(e){setErro(msg(e));}finally{lock.current=false;setOcupado(false);}
     }
-    function abrirNovo(){
-        if(!sairSeguro())return;
+    async function abrirNovo(){
+        if(!await sairSeguro())return;
         req.current?.abort();setDetalhe(null);setNovo(true);setSelecionados([]);setObs('');setErro('');setAviso('');setMotivo('');
         setBusca('');setTermo('');setPaginaBusca(1);criacao.current=null;setCriacaoPendente(false);
     }
@@ -72,7 +76,7 @@ export default function InventarioClient(){
         });
     }
     async function abrir(id){
-        if(ocupado||criacaoPendente||!sairSeguro())return;
+        if(ocupado||criacaoPendente||!await sairSeguro())return;
         req.current?.abort();const c=new AbortController();req.current=c;
         setErro('');setAviso('');setMotivo('');setNovo(false);setDetalhe(null);
         try{const d=await obterInventario(id,c.signal);if(!c.signal.aborted)aplicar(d);}
@@ -89,18 +93,18 @@ export default function InventarioClient(){
             aplicar(await salvarContagens(detalhe.inventario.id,{versao:detalhe.inventario.versao,itens}));setAviso('Contagens salvas.');setRevisao(n=>n+1);
         });
     }
-    function revisar(){
-        if(!sairSeguro()||!window.confirm('Atualizar os saldos de referência? As contagens das mercadorias movimentadas serão apagadas e deverão ser refeitas.'))return;
+    async function revisar(){
+        if(!await sairSeguro()||!await confirmarEstoque('Atualizar os saldos de referência? As contagens das mercadorias movimentadas serão apagadas e deverão ser refeitas.'))return;
         void executar(async()=>{
             aplicar(await acaoInventario(detalhe.inventario.id,'revisar',{versao:detalhe.inventario.versao}));
             setAviso('Referências atualizadas. Reconte os itens sem contagem.');setRevisao(n=>n+1);
         });
     }
-    function encerrar(acao){
+    async function encerrar(acao){
         if(!motivo.trim()){setErro('Informe a justificativa.');return;}
         if(acao==='finalizar'&&modificado){setErro('Salve as contagens antes de finalizar.');return;}
-        if(acao==='cancelar'&&!sairSeguro())return;
-        if(!window.confirm(acao==='finalizar'?'Confirmar inventário e aplicar as divergências ao estoque?':'Cancelar a conferência sem ajustar o estoque?'))return;
+        if(acao==='cancelar'&&!await sairSeguro())return;
+        if(!await confirmarEstoque(acao==='finalizar'?'Confirmar inventário e aplicar as divergências ao estoque?':'Cancelar a conferência sem ajustar o estoque?'))return;
         void executar(async()=>{
             aplicar(await acaoInventario(detalhe.inventario.id,acao,{versao:detalhe.inventario.versao,motivo:motivo.trim()}));
             setMotivo('');setAviso(acao==='finalizar'?'Inventário finalizado.':'Inventário cancelado sem ajuste.');setRevisao(n=>n+1);
@@ -109,13 +113,13 @@ export default function InventarioClient(){
     const inv=detalhe?.inventario,aberto=inv?.status==='ABERTO';
     const desatualizado=detalhe?.itens.some(i=>i.referencia_desatualizada);
     const incompleto=detalhe?.itens.some(i=>i.contagem===null);
-    return <section className={styles.container}>
+    return <section className={styles.container} onInvalidCapture={validarCampoEstoque}>
         <header className={styles.header}><div><h1>Inventário físico</h1><p>Compare a contagem física com o saldo registrado no sistema.</p></div><div className={styles.actions}><Link href="/admin/estoque">Voltar ao estoque</Link><button className={styles.primary} disabled={ocupado||novo} onClick={abrirNovo}>Novo inventário</button></div></header>
         {erro&&<p className={styles.error} role="alert">{erro}</p>}{aviso&&<p role="status">{aviso}</p>}
         {novo&&<section className={styles.panel}>
             <h2>Selecionar mercadorias</h2><p>Selecione até 200 itens. Conte em um período sem movimentação desses itens.</p>
-            <form className={styles.filters} onSubmit={e=>{e.preventDefault();setBusca(termo.trim());setPaginaBusca(1);}}>
-                <label>Buscar<input value={termo} maxLength={160} disabled={criacaoPendente||ocupado} onChange={e=>setTermo(e.target.value)}/></label><button className={styles.secondary} disabled={criacaoPendente||ocupado}>Buscar</button>
+            <form className={styles.filters} onSubmit={e=>e.preventDefault()}>
+                <label>Buscar<input value={termo} maxLength={160} disabled={criacaoPendente||ocupado} onChange={e=>setTermo(e.target.value)}/></label>
             </form>
             {erroBusca&&<p role="alert">{erroBusca}</p>}
             <div className={styles.actions}><button className={styles.secondary} disabled={ocupado||criacaoPendente||!mercadorias.length} onClick={()=>setSelecionados(a=>[...new Map([...a,...mercadorias].map(i=>[i.id,i])).values()].slice(0,200))}>Selecionar itens desta página</button><strong>{selecionados.length} selecionados</strong></div>
@@ -126,7 +130,7 @@ export default function InventarioClient(){
                 {selecionados.map(i=><div className={styles.categoryRow} key={i.id}><span>{i.nome}</span><button type="button" className={styles.secondary} disabled={ocupado||criacaoPendente} onClick={()=>alternar(i)}>Remover</button></div>)}
                 <label>Observação<textarea value={obs} maxLength={2000} disabled={ocupado||criacaoPendente} onChange={e=>setObs(e.target.value)}/></label>
                 {criacaoPendente&&<p role="status">A tentativa foi preservada nesta tela. Reenvie com os mesmos dados ou confira a lista antes de descartar.</p>}
-                <div className={styles.actions}><button className={styles.primary} disabled={ocupado||!selecionados.length}>{criacaoPendente?'Repetir criação':'Iniciar inventário'}</button><button type="button" className={styles.secondary} disabled={ocupado} onClick={()=>{if(criacaoPendente&&!window.confirm('Confira a lista de inventários antes de descartar a tentativa. Continuar?'))return;setNovo(false);setCriacaoPendente(false);criacao.current=null;setRevisao(n=>n+1);}}>Voltar</button></div>
+                <div className={styles.actions}><button className={styles.primary} disabled={ocupado||!selecionados.length}>{criacaoPendente?'Repetir criação':'Iniciar inventário'}</button><button type="button" className={styles.secondary} disabled={ocupado} onClick={async()=>{if(criacaoPendente&&!await confirmarEstoque('Confira a lista de inventários antes de descartar a tentativa. Continuar?'))return;setNovo(false);setCriacaoPendente(false);criacao.current=null;setRevisao(n=>n+1);}}>Voltar</button></div>
             </form>
         </section>}
         {inv&&<section className={styles.panel}>

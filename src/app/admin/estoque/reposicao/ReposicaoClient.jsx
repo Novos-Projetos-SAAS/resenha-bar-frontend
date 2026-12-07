@@ -4,6 +4,8 @@ import Link from 'next/link';
 import {listarReposicao,opcoesEstoque} from '@/services/estoque.service';
 import {formatarQuantidade} from '@/lib/estoque-cadastro.mjs';
 import {textoListaCompras} from '@/lib/estoque-reposicao.mjs';
+import { confirmarEstoque, useErroEstoque, validarCampoEstoque } from '@/lib/estoque-feedback';
+import { useBuscaEstoque } from '@/hooks/useBuscaEstoque';
 import styles from '../Estoque.module.css';
 
 const inicial={termo:'',situacao:'',categoria_id:'',fornecedor_id:'',pagina:1,limite:20};
@@ -40,6 +42,8 @@ export default function ReposicaoClient(){
         return ()=>c.abort();
     },[revisao]);
     useEffect(()=>()=>requisicao.current?.abort(),[]);
+    useBuscaEstoque(termo, valor=>{if(valor.trim()!==filtros.termo)alterar('termo',valor.trim());});
+    useErroEstoque(erro,erroOpcoes);
     function alterar(k,v){
         requisicao.current?.abort();setCarregando(true);setErro('');setAviso('');setTextoManual('');
         setFiltros(f=>({...f,[k]:v,pagina:k==='pagina'?v:1}));
@@ -67,11 +71,11 @@ export default function ReposicaoClient(){
         }catch(e){if(!c.signal.aborted)setAviso(e?.response?.data?.message||e.message||'Falha ao copiar a lista.');}
         finally{setCopiando(false);}
     }
-    return <section className={styles.container}>
+    return <section className={styles.container} onInvalidCapture={validarCampoEstoque}>
         <header className={styles.header}><div><h1>Lista de compras</h1><p>Mercadorias ativas que atingiram o estoque mínimo ou estão esgotadas.</p></div><div className={styles.actions}><Link href="/admin/estoque">Voltar ao estoque</Link><button className={styles.secondary} disabled={carregando||copiando} onClick={recarregar}>Atualizar</button><button className={styles.primary} disabled={!total||carregando||copiando||!!erro} onClick={copiar}>{copiando?'Preparando...':'Copiar lista filtrada'}</button></div></header>
         <section className={styles.panel}>
-            <form className={styles.filters} onSubmit={e=>{e.preventDefault();alterar('termo',termo.trim());}}>
-                <label>Buscar<input value={termo} maxLength={160} placeholder="Mercadoria ou fornecedor" onChange={e=>setTermo(e.target.value)}/></label><button className={styles.secondary}>Buscar</button>
+            <form className={styles.filters} onSubmit={e=>e.preventDefault()}>
+                <label>Buscar<input value={termo} maxLength={160} placeholder="Mercadoria ou fornecedor" onChange={e=>setTermo(e.target.value)}/></label>
                 <label>Situação<select value={filtros.situacao} onChange={e=>alterar('situacao',e.target.value)}><option value="">Todas</option><option value="ESGOTADO">Esgotado</option><option value="BAIXO">Estoque baixo</option></select></label>
                 <label>Categoria<select value={filtros.categoria_id} onChange={e=>alterar('categoria_id',e.target.value)}><option value="">Todas</option>{opcoes.categorias.map(c=><option value={c.id} key={c.id}>{c.nome}</option>)}</select></label>
                 <label>Fornecedor<select value={filtros.fornecedor_id} onChange={e=>alterar('fornecedor_id',e.target.value)}><option value="">Todos</option>{opcoes.fornecedores.map(f=><option key={f.id} value={f.id}>{f.nome}{f.ativo?'':' (inativo)'}</option>)}</select></label>

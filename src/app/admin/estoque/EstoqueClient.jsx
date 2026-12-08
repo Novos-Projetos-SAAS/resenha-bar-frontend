@@ -117,15 +117,17 @@ export default function EstoqueClient() {
         <section className={styles.container} onInvalidCapture={validarCampoEstoque}>
             <header className={styles.header}>
                 <div><h1>Estoque</h1><p>Mercadorias, insumos e níveis de reposição.</p></div>
+            </header>
+            <nav className={styles.stockNav} aria-label="Ações do estoque">
+                {(podeHistorico || podeMovimentar) && <Link href="/admin/estoque/movimentacoes">{podeMovimentar ? 'Registrar entrada, saída ou ajuste' : 'Histórico de movimentações'}</Link>}
                 <Link href="/admin/estoque/fichas">Embalagens e fichas técnicas</Link>
                 <Link href="/admin/estoque/reposicao">Lista de compras</Link>
                 {hasPermission("estoque.inventario") && <Link href="/admin/estoque/inventario">Inventário físico</Link>}
-                {podeConfigurar && <div className={styles.actions}>
+                {podeConfigurar && <>
                     <button className={styles.secondary} disabled={ocupado} aria-expanded={categoriasAbertas} onClick={() => setCategoriasAbertas(v => !v)}>Categorias de estoque</button>
                     <button className={styles.primary} disabled={ocupado || !!erroOpcoes} onClick={e => abrirForm(null, e.currentTarget)}>Nova mercadoria</button>
-                </div>}
-            </header>
-            {(podeHistorico || podeMovimentar) && <div className={styles.actions}><Link href="/admin/estoque/movimentacoes">{podeMovimentar ? 'Registrar entrada, saída ou ajuste' : 'Histórico de movimentações'}</Link></div>}
+                </>}
+            </nav>
             <div className={styles.cards} aria-label="Resumo das mercadorias ativas">
                 {[['total','Mercadorias ativas',''],['adequado','Estoque adequado','ADEQUADO'],['baixo','Estoque baixo','BAIXO'],['esgotado','Sem estoque','ESGOTADO']].map(([k,t,s]) =>
                     <button key={k} type="button" className={styles.metric} aria-pressed={filtros.situacao === s && filtros.ativo === 'true'} onClick={() => { setCarregando(true); setErroLista(''); setFiltros(f => ({ ...f, ativo: 'true', situacao: s, pagina: 1 })); }}>

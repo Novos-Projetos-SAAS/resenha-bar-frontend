@@ -52,8 +52,6 @@ export function useLogin() {
 
         } catch (error) {
 
-            console.error('Erro: ', error)
-
             const status = error.response?.status;
             const msg = error.response?.data?.message || "Erro ao conectar com o servidor.";
 
@@ -67,6 +65,7 @@ export function useLogin() {
                 return;
             }
 
+            // Falhas esperadas não devem disparar o overlay de desenvolvimento do Next.
             Swal.fire({
                 icon: "error",
                 title: "Erro no Servidor",

@@ -178,7 +178,7 @@ export default function MovimentacoesClient({ itemInicial = '' }) {
         </form>}
         {erroForm&&<p role="alert" className={styles.error}>{erroForm}</p>}
         {podeHistorico&&(aba==='historico'||!tipos.length||!podeListar)&&<section className={styles.panel}>
-            <h2>Histórico de movimentações</h2><p>Ordem de registro, da mais recente à mais antiga. As datas filtram a ocorrência.</p>
+            <div className={styles.header}><h2>Histórico de movimentações</h2><button type="button" className={styles.secondary} disabled={carregando} onClick={()=>{setCarregando(true);setErroHistorico('');setRevisao(n=>n+1);}}>Atualizar movimentações</button></div><p>Ordem de registro, da mais recente à mais antiga. As datas filtram a ocorrência.</p>
             <form className={styles.filters} onSubmit={e=>e.preventDefault()}>
                 <label>Buscar<input value={rascunhoFiltro.termo} maxLength={160} placeholder="Mercadoria, fornecedor ou documento" onChange={e=>setRascunhoFiltro(f=>({...f,termo:e.target.value}))}/></label>
                 <label>Tipo<select value={rascunhoFiltro.tipo} onChange={e=>setRascunhoFiltro(f=>({...f,tipo:e.target.value}))}><option value="">Todos</option>{Object.entries(tiposHistorico).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>

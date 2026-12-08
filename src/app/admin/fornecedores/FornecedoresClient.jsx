@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { listarFornecedores, consultarCnpj, salvarFornecedor, alterarStatusFornecedor } from '@/services/fornecedores.service';
 import { confirmarEstoque, useErroEstoque, validarCampoEstoque } from '@/lib/estoque-feedback';
 import { useBuscaEstoque } from '@/hooks/useBuscaEstoque';
+import { mascaraCpf, mascaraCnpj } from '@/lib/documentos-fornecedor.mjs';
 import styles from './Fornecedores.module.css';
 
 const campos = [
@@ -56,7 +57,7 @@ export default function FornecedoresClient() {
     function abrir(registro) {
         consulta.current?.abort();
         setConsultando(false); setErroForm(''); setAviso('');
-        setForm(registro ? { id: registro.id, ...Object.fromEntries(['cnpj', 'cpf', ...campos.map(c => c[0]), 'observacoes'].map(k => [k, registro[k] ?? ''])), endereco: registro.endereco || {} } : vazio());
+        setForm(registro ? { id: registro.id, ...Object.fromEntries(['cnpj', 'cpf', ...campos.map(c => c[0]), 'observacoes'].map(k => [k, k === 'cpf' ? mascaraCpf(registro[k]) : k === 'cnpj' ? mascaraCnpj(registro[k]) : registro[k] ?? ''])), endereco: registro.endereco || {} } : vazio());
         setTimeout(() => tituloForm.current?.focus(), 0);
     }
     function fechar() {
@@ -65,7 +66,7 @@ export default function FornecedoresClient() {
     function editar(chave, valor) {
         setErroForm('');
         if (chave === 'cnpj') { consulta.current?.abort(); setConsultando(false); setAviso(''); }
-        setForm(f => ({ ...f, [chave]: valor }));
+        setForm(f => ({ ...f, [chave]: chave === 'cpf' ? mascaraCpf(valor) : chave === 'cnpj' ? mascaraCnpj(valor) : valor }));
     }
     async function buscarCnpj() {
         if (consultando || ocupado || !form?.cnpj.trim()) return;
@@ -78,7 +79,7 @@ export default function FornecedoresClient() {
                 if (!f) return f;
                 const preenchido = { ...f };
                 for (const k of ['nome','nome_fantasia','telefone','email']) if (!String(f[k] || '').trim() && resultado[k]) preenchido[k] = resultado[k];
-                preenchido.cnpj = resultado.cnpj;
+                preenchido.cnpj = mascaraCnpj(resultado.cnpj);
                 preenchido.endereco = { ...f.endereco };
                 for (const [k] of camposEndereco) if (!f.endereco[k] && resultado.endereco?.[k]) preenchido.endereco[k] = resultado.endereco[k];
                 return preenchido;
@@ -115,7 +116,7 @@ export default function FornecedoresClient() {
                 <p>Informe o nome e pelo menos um documento válido (CPF ou CNPJ). A consulta de CNPJ preenche os campos vazios.</p>
                 <fieldset disabled={ocupado} className={styles.fields}>
                     <label>CPF<input value={form.cpf} maxLength={14} inputMode="numeric" placeholder="000.000.000-00" onChange={e => editar('cpf', e.target.value)} autoComplete="off" /></label>
-                    <label>CNPJ<input value={form.cnpj} maxLength={18} onChange={e => editar('cnpj', e.target.value)} autoComplete="off" /></label>
+                    <label>CNPJ<input value={form.cnpj} maxLength={18} placeholder="00.AAA.000/0000-00" autoCapitalize="characters" onChange={e => editar('cnpj', e.target.value)} autoComplete="off" /></label>
                     {podeConsultar && <button type="button" className={styles.secondary} disabled={consultando || !form.cnpj.trim()} onClick={buscarCnpj}>{consultando ? 'Consultando...' : 'Consultar CNPJ'}</button>}
                     {campos.map(([k, rotulo, max]) => <label key={k}>{rotulo}{k === 'nome' ? ' *' : ''}<input type={k === 'email' ? 'email' : k === 'telefone' ? 'tel' : 'text'} maxLength={max} required={k === 'nome'} value={form[k]} onChange={e => editar(k, e.target.value)} /></label>)}
                 </fieldset>
@@ -136,7 +137,7 @@ export default function FornecedoresClient() {
                 {erroLista && <p className={styles.error} role="alert">{erroLista} <button className={styles.secondary} onClick={recarregar}>Tentar novamente</button></p>}
                 {carregando ? <p role="status">Carregando fornecedores...</p> : !lista.length ? <p>Nenhum fornecedor encontrado.</p> :
                     <div className={styles.tableWrap}><table><thead><tr><th>Fornecedor</th><th>Documento</th><th>Contato</th><th>Situação</th>{podeGerenciar && <th>Ações</th>}</tr></thead><tbody>
-                        {lista.map(f => <tr key={f.id}><td><strong>{f.nome}</strong>{f.nome_fantasia && <small>{f.nome_fantasia}</small>}</td><td>{f.cnpj && <div>CNPJ: {f.cnpj}</div>}{f.cpf && <div>CPF: {f.cpf}</div>}{!f.cnpj && !f.cpf && <span className={styles.baixo}>Regularizar documento</span>}</td><td>{f.telefone || f.email || '—'}</td><td>{f.ativo ? 'Ativo' : 'Inativo'}</td>{podeGerenciar && <td><div className={styles.actions}><button className={styles.secondary} disabled={ocupado} onClick={() => abrir(f)}>Editar</button><button className={styles.secondary} disabled={ocupado} onClick={() => mudarStatus(f)}>{f.ativo ? 'Inativar' : 'Reativar'}</button></div></td>}</tr>)}
+                        {lista.map(f => <tr key={f.id}><td><strong>{f.nome}</strong>{f.nome_fantasia && <small>{f.nome_fantasia}</small>}</td><td>{f.cnpj && <div>CNPJ: {mascaraCnpj(f.cnpj)}</div>}{f.cpf && <div>CPF: {mascaraCpf(f.cpf)}</div>}{!f.cnpj && !f.cpf && <span className={styles.baixo}>Regularizar documento</span>}</td><td>{f.telefone || f.email || '—'}</td><td>{f.ativo ? 'Ativo' : 'Inativo'}</td>{podeGerenciar && <td><div className={styles.actions}><button className={styles.secondary} disabled={ocupado} onClick={() => abrir(f)}>Editar</button><button className={styles.secondary} disabled={ocupado} onClick={() => mudarStatus(f)}>{f.ativo ? 'Inativar' : 'Reativar'}</button></div></td>}</tr>)}
                     </tbody></table></div>}
                 <div className={styles.pagination}><button className={styles.secondary} disabled={pagina <= 1 || carregando} onClick={() => { setPagina(p => p - 1); setCarregando(true); setErroLista(''); }}>Anterior</button><span>Página {pagina} de {total}</span><button className={styles.secondary} disabled={pagina >= total || carregando} onClick={() => { setPagina(p => p + 1); setCarregando(true); setErroLista(''); }}>Próxima</button></div>
             </div>

@@ -185,6 +185,7 @@ export default function MovimentacoesClient({ itemInicial = '' }) {
                 <label>De<input type="date" value={rascunhoFiltro.inicio} onChange={e=>setRascunhoFiltro(f=>({...f,inicio:e.target.value}))}/></label>
                 <label>Até<input type="date" value={rascunhoFiltro.fim} onChange={e=>setRascunhoFiltro(f=>({...f,fim:e.target.value}))}/></label>
                 <label>ID da mercadoria<input inputMode="numeric" value={rascunhoFiltro.item_estoque_id} onChange={e=>setRascunhoFiltro(f=>({...f,item_estoque_id:e.target.value}))}/></label>
+                <button type="button" className={styles.secondary} disabled={carregando} onClick={()=>{setCarregando(true);setErroHistorico('');setRevisao(n=>n+1);}}>Atualizar movimentações</button>
                 <button type="button" className={styles.secondary} onClick={()=>{setRascunhoFiltro({...filtrosVazios});setFiltros({...filtrosVazios});setCarregando(true);}}>Limpar</button>
             </form>
             {erroHistorico&&<p role="alert" className={styles.error}>{erroHistorico}</p>}

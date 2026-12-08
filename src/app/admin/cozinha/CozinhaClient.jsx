@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
     CheckCircle2,
     ChefHat,
@@ -51,17 +51,20 @@ export default function CozinhaClient() {
     const [fila, setFila] = useState([]);
     const [loading, setLoading] = useState(true);
     const [actionLoading, setActionLoading] = useState(null);
+    const versaoFila = useRef(0);
+    const acaoEmCurso = useRef(false);
 
     const podeAlterar = hasPermission("cozinha.status");
 
     const carregarFila = async (silencioso = false) => {
+        const versao = ++versaoFila.current;
         try {
             if (!silencioso) setLoading(true);
 
             const response = await listarFilaCozinha();
-            setFila(response?.data?.fila || []);
+            if (versao === versaoFila.current) setFila(response?.data?.fila || []);
         } catch (error) {
-            if (!silencioso) {
+            if (!silencioso && versao === versaoFila.current) {
                 await Swal.fire({
                     title: "Erro ao carregar cozinha",
                     text: error.response?.data?.message || "Não foi possível carregar os pedidos.",
@@ -80,7 +83,7 @@ export default function CozinhaClient() {
         const socket = conectarSocket();
         if (!socket) return undefined;
 
-        const entrarNaSala = () => socket.emit("entrar_sala", "cozinha");
+        const entrarNaSala = () => { socket.emit("entrar_sala", "cozinha"); void carregarFila(true); };
         const atualizarFila = () => carregarFila(true);
 
         socket.on("connect", entrarNaSala);
@@ -109,11 +112,16 @@ export default function CozinhaClient() {
 
     const alterarStatus = async item => {
         const status = proximoStatus(item.status_pedido);
-        if (!status) return;
+        if (!status || acaoEmCurso.current) return;
+        acaoEmCurso.current = true;
 
         try {
             setActionLoading(item.item_id);
             await atualizarStatusItem(item.item_id, status);
+            // Atualiza imediatamente após confirmação do servidor, sem depender do socket.
+            ++versaoFila.current;
+            setFila(atual => status === 'Entregue' ? atual.filter(i => i.item_id !== item.item_id) : atual.map(i => i.item_id === item.item_id ? {...i, status_pedido:status} : i));
+            void carregarFila(true);
         } catch (error) {
             await Swal.fire({
                 title: "Não foi possível atualizar",
@@ -122,6 +130,7 @@ export default function CozinhaClient() {
                 confirmButtonColor: "var(--brand-red)"
             });
         } finally {
+            acaoEmCurso.current = false;
             setActionLoading(null);
         }
     };
@@ -158,7 +167,7 @@ export default function CozinhaClient() {
             {podeAlterar && (
                 <button
                     type="button"
-                    disabled={actionLoading === item.item_id}
+                    disabled={actionLoading !== null}
                     onClick={() => alterarStatus(item)}
                 >
                     {actionLoading === item.item_id

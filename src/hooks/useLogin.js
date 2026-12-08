@@ -52,8 +52,6 @@ export function useLogin() {
 
         } catch (error) {
 
-            console.error('Erro: ', error)
-
             const status = error.response?.status;
             const msg = error.response?.data?.message || "Erro ao conectar com o servidor.";
 

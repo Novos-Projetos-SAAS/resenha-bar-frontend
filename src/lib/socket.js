@@ -5,6 +5,8 @@ let socket = null;
 function criarSocket() {
     return io(window.location.origin, {
         autoConnect: false,
+        // Evita o redirecionamento 308 do Next.js durante o handshake.
+        addTrailingSlash: false,
         withCredentials: true,
         transports: ["polling", "websocket"]
     });

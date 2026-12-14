@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
     listarMesas as listarMesasApi,
     obterMesaPorId,
@@ -13,6 +13,7 @@ import {
     reativarMesa as reativarMesaApi,
     obterQrCodeMesa
 } from "@/services/mesas.service";
+import { conectarSocket } from "@/lib/socket";
 
 const RESUMO_INICIAL = {
     total: 0,
@@ -38,8 +39,11 @@ export function useMesas({ carregarLista = true } = {}) {
     const [statusFilter, setStatusFilterInternal] = useState("todas");
     const [lastUpdate, setLastUpdate] = useState(null);
 
+    const versaoLista = useRef(0);
+
     // Busca a página atual e mantém resumo e paginação sincronizados.
     const carregarMesas = useCallback(async ({ silencioso = false } = {}) => {
+        const versao = ++versaoLista.current;
         if (!silencioso) setLoading(true);
 
         try {
@@ -50,6 +54,7 @@ export function useMesas({ carregarLista = true } = {}) {
                 limite: 24
             });
 
+            if (versao !== versaoLista.current) return;
             const payload = response?.data || response;
             const paginacao = payload?.paginacao || {};
 
@@ -63,11 +68,14 @@ export function useMesas({ carregarLista = true } = {}) {
                 setPageInternal(paginacao.pagina_atual);
             }
         } catch (error) {
-            console.error("Erro ao listar mesas:", error);
-            setMesas([]);
+            if (versao !== versaoLista.current) return;
+            if (!silencioso) {
+                console.error("Erro ao listar mesas:", error);
+                setMesas([]);
+            }
             throw error;
         } finally {
-            if (!silencioso) setLoading(false);
+            if (versao === versaoLista.current) setLoading(false);
         }
     }, [page, search, statusFilter]);
 
@@ -75,7 +83,35 @@ export function useMesas({ carregarLista = true } = {}) {
         if (!carregarLista) return undefined;
 
         carregarMesas().catch(() => {});
-        return undefined;
+        return () => { ++versaoLista.current; };
+    }, [carregarLista, carregarMesas]);
+
+    // Os eventos só invalidam a lista; a API autorizada fornece os dados atuais.
+    useEffect(() => {
+        if (!carregarLista) return undefined;
+        const socket = conectarSocket();
+        if (!socket) return undefined;
+
+        let ativo = true;
+        const atualizar = () => {
+            if (ativo) carregarMesas({ silencioso: true }).catch(() => {});
+        };
+        const entrar = () => {
+            socket.timeout(5000).emit('entrar_sala', 'mesas', (erro, permitido) => {
+                if (!erro && permitido) atualizar();
+            });
+        };
+
+        socket.on('mesas_lista_atualizada', atualizar);
+        socket.on('connect', entrar);
+        if (socket.connected) entrar();
+
+        return () => {
+            ativo = false;
+            socket.off('mesas_lista_atualizada', atualizar);
+            socket.off('connect', entrar);
+            if (socket.connected) socket.emit('sair_sala', 'mesas');
+        };
     }, [carregarLista, carregarMesas]);
 
     // Recalcula automaticamente o tempo de atenção a cada minuto.

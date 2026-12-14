@@ -179,10 +179,12 @@ export default function CardapioMesaClient() {
             setSessaoEncerrada(true);
         };
 
+        socket.on("connect", atualizarPublico);
         socket.on("publico_atualizado", atualizarPublico);
         socket.on("sessao_encerrada", encerrarSessao);
 
         return () => {
+            socket.off("connect", atualizarPublico);
             socket.off("publico_atualizado", atualizarPublico);
             socket.off("sessao_encerrada", encerrarSessao);
         };

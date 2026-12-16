@@ -7,7 +7,7 @@ import styles from "./index.module.css";
 /**
  * Estado padrão exibido quando o componente Can bloqueia uma rota protegida.
  */
-export default function AccessDenied() {
+export default function AccessDenied({ mensagem = 'Seu usuário não possui permissão para acessar esta área do sistema.' }) {
     const router = useRouter();
 
     // router.back() devolve o usuário à última página permitida visitada.
@@ -20,7 +20,7 @@ export default function AccessDenied() {
                 </div>
                 <h1 className={styles.title}>Acesso não permitido</h1>
                 <p className={styles.message}>
-                    Seu usuário não possui permissão para acessar esta área do sistema.
+                    {mensagem}
                 </p>
                 <button type="button" className={styles.button} onClick={() => router.back()}>
                     <ArrowLeft size={17} style={{ marginRight: 8 }} /> Voltar

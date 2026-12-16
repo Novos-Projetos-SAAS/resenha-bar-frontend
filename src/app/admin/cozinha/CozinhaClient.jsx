@@ -10,6 +10,7 @@ import {
     Utensils
 } from "lucide-react";
 import Swal from "sweetalert2";
+import AccessDenied from "@/components/ui/accessDenied";
 import { listarFilaCozinha, atualizarStatusItem } from "@/services/itens-comanda.service";
 import { useAuth } from "@/hooks/useAuth";
 import { conectarSocket } from "@/lib/socket";
@@ -50,6 +51,7 @@ export default function CozinhaClient() {
     const { hasPermission } = useAuth();
     const [fila, setFila] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [bloqueio, setBloqueio] = useState(null);
     const [actionLoading, setActionLoading] = useState(null);
     const versaoFila = useRef(0);
     const acaoEmCurso = useRef(false);
@@ -62,9 +64,21 @@ export default function CozinhaClient() {
             if (!silencioso) setLoading(true);
 
             const response = await listarFilaCozinha();
-            if (versao === versaoFila.current) setFila(response?.data?.fila || []);
+            if (versao === versaoFila.current) {
+                setFila(response?.data?.fila || []);
+                setBloqueio(null);
+            }
         } catch (error) {
-            if (!silencioso && versao === versaoFila.current) {
+            if (versao !== versaoFila.current) return;
+            const status = error.response?.status;
+            if (status === 401 || status === 403) {
+                setFila([]);
+                setBloqueio(status === 403
+                    ? "Para acessar a cozinha, solicite ao administrador a permissão cozinha.fila (Visualizar a fila de preparo da cozinha)."
+                    : "Sua sessão não está autorizada. Entre novamente ou solicite ajuda ao administrador.");
+                return;
+            }
+            if (!silencioso) {
                 await Swal.fire({
                     title: "Erro ao carregar cozinha",
                     text: error.response?.data?.message || "Não foi possível carregar os pedidos.",
@@ -73,7 +87,7 @@ export default function CozinhaClient() {
                 });
             }
         } finally {
-            if (!silencioso) setLoading(false);
+            if (versao === versaoFila.current) setLoading(false);
         }
     };
 
@@ -97,6 +111,7 @@ export default function CozinhaClient() {
         }, 45000);
 
         return () => {
+            ++versaoFila.current;
             window.clearInterval(intervalo);
             socket.off("connect", entrarNaSala);
             socket.off("novo_pedido_cozinha", atualizarFila);
@@ -178,6 +193,8 @@ export default function CozinhaClient() {
             )}
         </article>
     );
+
+    if (bloqueio) return <AccessDenied mensagem={bloqueio} />;
 
     if (loading) {
         return <div className={styles.loading}><Loader2 className={styles.spinner} /> Carregando cozinha...</div>;

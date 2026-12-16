@@ -6,7 +6,7 @@ export async function confirmarReposicao({permitido, comanda = false}) {
     const escolha = await Swal.fire({
         title:'Devolver ao estoque?',
         text:comanda ? 'Só os itens ainda pendentes serão repostos. Confirme apenas se todos os itens pendentes voltaram fisicamente ao estoque.' : 'Devolva apenas mercadorias intactas e insumos realmente disponíveis para reutilização.',
-        customClass:{popup:'reposicao-modal',radio:'reposicao-radio',htmlContainer:'reposicao-texto'},
+        customClass:{popup:'reposicao-modal',input:'reposicao-radio',htmlContainer:'reposicao-texto'},
         input:'radio',inputOptions:{nao:'Não devolver — manter a baixa original',sim:'Sim — confirmar devolução física'},
         inputValue:'nao',background:'var(--bg-surface)',color:'var(--text-primary)',confirmButtonColor:'#b9470b',showCancelButton:true,confirmButtonText:'Continuar',cancelButtonText:'Voltar',
         inputValidator:v=>!v?'Selecione uma opção.':undefined

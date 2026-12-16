@@ -26,8 +26,8 @@ export default function UsuariosClient() {
         setSearch, 
         statusFilter,     // 🟢 Puxado direto do hook
         setStatusFilter,  // 🟢 Puxado direto do hook
-        deletarUsuario,
-        atualizarUsuario 
+        inativarUsuario,
+        reativarUsuario 
     } = useUsuarios();
 
     const [inputValue, setInputValue] = useState("");
@@ -76,7 +76,7 @@ export default function UsuariosClient() {
 
         if (result.isConfirmed) {
             try {
-                await deletarUsuario(id);
+                await inativarUsuario(id);
 
                 Swal.fire({
                     title: 'Inativado!',
@@ -100,7 +100,7 @@ export default function UsuariosClient() {
     // 🟢 Reativar usuário com SweetAlert2
     const handleReactivateUsuario = async (id, nome) => {
         try {
-            await atualizarUsuario(id, { ativo: true });
+            await reativarUsuario(id);
 
             Swal.fire({
                 title: 'Reativado!',
@@ -174,15 +174,17 @@ export default function UsuariosClient() {
                             </Link>
                         </Can>
 
-                        {!item.ativo ? (
-                            <button className={`${styles.actionBtn} ${styles.reactBtn}`} onClick={() => handleReactivateUsuario(item.id, item.nome)} title="Reativar">
-                                <RotateCcw size={18} />
-                            </button>
-                        ) : (
-                            <button className={`${styles.actionBtn} ${styles.deleteBtn}`} onClick={() => handleArchiveUsuario(item.id, item.nome)} title="Inativar">
-                                <Trash2 size={18} />
-                            </button>
-                        )}
+                        <Can perform="usuarios.status">
+                            {!item.ativo ? (
+                                <button className={`${styles.actionBtn} ${styles.reactBtn}`} onClick={() => handleReactivateUsuario(item.id, item.nome)} title="Reativar">
+                                    <RotateCcw size={18} />
+                                </button>
+                            ) : (
+                                <button className={`${styles.actionBtn} ${styles.deleteBtn}`} onClick={() => handleArchiveUsuario(item.id, item.nome)} title="Inativar">
+                                    <Trash2 size={18} />
+                                </button>
+                            )}
+                        </Can>
                     </div>
 
                     {/* 🟢 VISÃO MOBILE (3 pontinhos) */}
@@ -209,15 +211,17 @@ export default function UsuariosClient() {
                                     </Link>
                                 </Can>
 
-                                {!item.ativo ? (
-                                    <button className={styles.dropdownItem} onClick={() => { handleReactivateUsuario(item.id, item.nome); setMenuOpenId(null); }}>
-                                        <RotateCcw size={16} className={styles.reactBtn} /> Reativar
-                                    </button>
-                                ) : (
-                                    <button className={styles.dropdownItem} onClick={() => { handleArchiveUsuario(item.id, item.nome); setMenuOpenId(null); }}>
-                                        <Trash2 size={16} className={styles.deleteBtn} /> Inativar
-                                    </button>
-                                )}
+                                <Can perform="usuarios.status">
+                                    {!item.ativo ? (
+                                        <button className={styles.dropdownItem} onClick={() => { handleReactivateUsuario(item.id, item.nome); setMenuOpenId(null); }}>
+                                            <RotateCcw size={16} className={styles.reactBtn} /> Reativar
+                                        </button>
+                                    ) : (
+                                        <button className={styles.dropdownItem} onClick={() => { handleArchiveUsuario(item.id, item.nome); setMenuOpenId(null); }}>
+                                            <Trash2 size={16} className={styles.deleteBtn} /> Inativar
+                                        </button>
+                                    )}
+                                </Can>
                             </div>
                         )}
                     </div>

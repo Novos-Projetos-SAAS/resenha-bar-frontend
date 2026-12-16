@@ -1,4 +1,5 @@
 import api from "@/lib/api";
+import { criarUsuariosStatusService } from "@/lib/usuarios-status-api.mjs";
 
 
 export async function listarUsuarios(pagina = 1, termo = "", ativo = "all") {
@@ -29,7 +30,6 @@ export async function atualizarUsuario(id, payload) {
     return response.data;
 }
 
-export async function deletarUsuario(id) {
-    const response = await api.delete(`/usuarios/${id}`);
-    return response.data;
-}
+export const { inativarUsuario, reativarUsuario } = criarUsuariosStatusService(api);
+// Compatibilidade com consumidores antigos; a operação é inativação, não exclusão.
+export const deletarUsuario = inativarUsuario;

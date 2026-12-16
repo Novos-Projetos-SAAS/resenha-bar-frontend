@@ -8,6 +8,7 @@ import SelectForm from "@/components/ui/selectForm";
 import { Edit, Save, Send, Copy, Check, Eye, EyeOff, X } from "lucide-react"; // 🟢 Ícones Eye, EyeOff e X adicionados
 import styles from "./index.module.css"; 
 import { useConvites } from "@/hooks/useConvites";
+import { useAuth } from "@/hooks/useAuth";
 
 // 🟢 Componente visual para cada item do checklist de requisitos da senha
 const PasswordReqItem = ({ label, met }) => (
@@ -33,6 +34,8 @@ export default function UsuarioForm({
     onCancel,
     cargosList = [] 
 }) {
+    const { hasPermission } = useAuth();
+    const podeAlterarStatus = hasPermission("usuarios.status");
     const [loading, setLoading] = useState(false);
     const [isEditable, setIsEditable] = useState(mode === 'create' || mode === 'edit');
     const [showPassword, setShowPassword] = useState(false); // 🟢 Estado para mostrar/ocultar senha
@@ -122,9 +125,11 @@ export default function UsuarioForm({
         const payload = {
             nome: formData.nome,
             email: formData.email,
-            cargo_id: Number(formData.cargo_id), 
-            ativo: formData.ativo
+            cargo_id: Number(formData.cargo_id)
         };
+        if (initialData?.id && podeAlterarStatus && formData.ativo !== initialData.ativo) {
+            payload.ativo = formData.ativo;
+        }
 
         if (formData.senha) {
             payload.senha = formData.senha;
@@ -268,7 +273,7 @@ export default function UsuarioForm({
                         name="ativo"
                         value={formData.ativo.toString()} 
                         onChange={handleChange}
-                        disabled={!isEditable}
+                        disabled={!isEditable || !initialData?.id || !podeAlterarStatus}
                         options={[
                             { value: "true", label: "Ativo (Acesso Permitido)" },
                             { value: "false", label: "Inativo (Acesso Bloqueado)" }

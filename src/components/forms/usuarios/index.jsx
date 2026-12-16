@@ -36,6 +36,7 @@ export default function UsuarioForm({
 }) {
     const { hasPermission } = useAuth();
     const podeAlterarStatus = hasPermission("usuarios.status");
+    const podeEscolherCargo = hasPermission("cargos.listar") && cargosList.length > 0;
     const [loading, setLoading] = useState(false);
     const [isEditable, setIsEditable] = useState(mode === 'create' || mode === 'edit');
     const [showPassword, setShowPassword] = useState(false); // 🟢 Estado para mostrar/ocultar senha
@@ -101,8 +102,10 @@ export default function UsuarioForm({
             newErrors.email = "Insira um endereço de e-mail válido.";
         }
 
-        if (!formData.cargo_id) {
-            newErrors.cargo_id = "Selecione um cargo para o usuário.";
+        if (!initialData?.id || (podeEscolherCargo && formData.cargo_id !== String(initialData.cargo_id))) {
+            if (!podeEscolherCargo || !cargosList.some(cargo => String(cargo.id) === formData.cargo_id)) {
+                newErrors.cargo_id = "Selecione um cargo disponível.";
+            }
         }
 
         // 🟢 Validação de Senha baseada nas regras de segurança
@@ -124,9 +127,11 @@ export default function UsuarioForm({
 
         const payload = {
             nome: formData.nome,
-            email: formData.email,
-            cargo_id: Number(formData.cargo_id)
+            email: formData.email
         };
+        if (podeEscolherCargo && (!initialData?.id || formData.cargo_id !== String(initialData.cargo_id))) {
+            payload.cargo_id = Number(formData.cargo_id);
+        }
         if (initialData?.id && podeAlterarStatus && formData.ativo !== initialData.ativo) {
             payload.ativo = formData.ativo;
         }
@@ -141,8 +146,8 @@ export default function UsuarioForm({
                 setIsEditable(false);
                 setFormData(prev => ({ ...prev, senha: "" })); 
             }
-        } catch (error) {
-            console.error("Erro no formulário de usuário:", error);
+        } catch {
+            // A tela responsável por salvar já apresenta a mensagem ao usuário.
         } finally {
             setLoading(false);
         }
@@ -152,8 +157,8 @@ export default function UsuarioForm({
         e.preventDefault();
         setErroConvite("");
 
-        if (!formData.cargo_id) {
-            setErroConvite("Selecione um cargo para gerar o link de convite.");
+        if (!podeEscolherCargo || !cargosList.some(cargo => String(cargo.id) === formData.cargo_id)) {
+            setErroConvite("Selecione um cargo disponível para gerar o convite.");
             return;
         }
 
@@ -190,15 +195,14 @@ export default function UsuarioForm({
         }
     };
 
-    const opcoesCargos = cargosList.length > 0 
-        ? cargosList.map(cargo => ({ value: cargo.id.toString(), label: cargo.nome }))
-        : [
-            { value: "1", label: "Administrador" },
-            { value: "2", label: "Gerente" },
-            { value: "3", label: "Caixa" },
-            { value: "4", label: "Garçom" },
-            { value: "5", label: "Cozinha" }
-          ];
+    const opcoesCargos = podeEscolherCargo
+        ? cargosList.map(cargo => ({ value: String(cargo.id), label: cargo.nome }))
+        : [];
+    // Preserva somente o cargo atual quando o catálogo não está disponível.
+    if (initialData?.id && initialData.cargo_id != null &&
+        !opcoesCargos.some(cargo => cargo.value === String(initialData.cargo_id))) {
+        opcoesCargos.unshift({ value: String(initialData.cargo_id), label: initialData.cargo_nome || "Cargo atual" });
+    }
 
     return (
         <div className={styles.wrapper}>
@@ -262,7 +266,7 @@ export default function UsuarioForm({
                         name="cargo_id"
                         value={formData.cargo_id} 
                         onChange={handleChange}
-                        disabled={!isEditable}
+                        disabled={!isEditable || !podeEscolherCargo}
                         options={opcoesCargos}
                         error={errors.cargo_id}
                         placeholder="Selecione o cargo..."

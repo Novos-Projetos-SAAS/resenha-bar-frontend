@@ -1,63 +1,68 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { listarCargos as listarCargosApi } from "@/services/cargos.service"; 
+import { listarCargos as listarCargosApi } from "@/services/cargos.service";
+import { useAuth } from "@/hooks/useAuth";
+
+function extrairCargos(data) {
+    const payload = data?.data?.cargos || data?.data || data?.cargos || data;
+    return Array.isArray(payload) ? payload : [];
+}
 
 export function useCargos() {
+    const { isReady, hasPermission } = useAuth();
+    const autorizado = Boolean(isReady && hasPermission("cargos.listar"));
     const [cargos, setCargos] = useState([]);
     const [loading, setLoading] = useState(true);
 
     const fetchCargos = useCallback(async () => {
+        if (!autorizado) {
+            setCargos([]);
+            setLoading(false);
+            return [];
+        }
         setLoading(true);
         try {
-            const data = await listarCargosApi();
-            
-            // 🟢 Blindagem: Procura o array de cargos em qualquer nível da resposta da API
-            const payload = data?.data?.cargos || data?.data || data?.cargos || data;
-            const lista = Array.isArray(payload) ? payload : [];
-            
+            const lista = extrairCargos(await listarCargosApi());
             setCargos(lista);
             return lista;
         } catch (error) {
-            console.error("🔴 Erro ao listar cargos no Hook:", error);
             setCargos([]);
+            if ([401, 403].includes(error.response?.status)) return [];
             throw error;
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [autorizado]);
 
     useEffect(() => {
-        let isMounted = true;
-
-        async function carregar() {
-            try {
-                const data = await listarCargosApi();
-                if (isMounted) {
-                    const payload = data?.data?.cargos || data?.data || data?.cargos || data;
-                    const lista = Array.isArray(payload) ? payload : [];
-                    setCargos(lista);
-                }
-            } catch (error) {
-                if (isMounted) {
-                    console.error("🔴 Erro ao listar cargos no Hook:", error);
-                    setCargos([]);
-                }
-            } finally {
-                if (isMounted) setLoading(false);
-            }
+        let ativo = true;
+        if (!autorizado) {
+            setCargos([]);
+            setLoading(false);
+            return () => { ativo = false; };
         }
 
-        carregar();
+        setLoading(true);
+        listarCargosApi().then(data => {
+            if (ativo) setCargos(extrairCargos(data));
+        }).catch(error => {
+            if (!ativo) return;
+            setCargos([]);
+            // 401/403 são respostas esperadas de autorização. Não serializar AxiosError.
+            if (![401, 403].includes(error.response?.status)) {
+                console.warn("Não foi possível carregar os cargos.", error.response?.status || error.message);
+            }
+        }).finally(() => {
+            if (ativo) setLoading(false);
+        });
 
-        return () => {
-            isMounted = false;
-        };
-    }, []);
+        return () => { ativo = false; };
+    }, [autorizado]);
 
     return {
-        cargos,
-        loading,
+        cargos: autorizado ? cargos : [],
+        loading: autorizado ? loading : false,
         listarCargos: fetchCargos
     };
 }

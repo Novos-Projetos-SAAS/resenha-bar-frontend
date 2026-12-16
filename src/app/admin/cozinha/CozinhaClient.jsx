@@ -74,7 +74,7 @@ export default function CozinhaClient() {
             if (status === 401 || status === 403) {
                 setFila([]);
                 setBloqueio(status === 403
-                    ? "Para acessar a cozinha, solicite ao administrador a permissão cozinha.fila (Visualizar a fila de preparo da cozinha)."
+                    ? "Você não possui autorização para acessar esta área do sistema. Entre em contato com o administrador."
                     : "Sua sessão não está autorizada. Entre novamente ou solicite ajuda ao administrador.");
                 return;
             }

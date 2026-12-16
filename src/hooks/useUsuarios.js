@@ -6,7 +6,8 @@ import {
     obterUsuarioPorId, 
     criarUsuario as criarUsuarioApi, 
     atualizarUsuario as atualizarUsuarioApi, 
-    deletarUsuario as deletarUsuarioApi 
+    inativarUsuario as inativarUsuarioApi,
+    reativarUsuario as reativarUsuarioApi 
 } from "@/services/usuarios.service";
 
 export function useUsuarios() {
@@ -137,14 +138,13 @@ export function useUsuarios() {
         }
     };
 
-    const deletarUsuario = async (id) => {
+    const alterarStatusUsuario = async (id, operacao) => {
         setLoading(true);
         try {
-            await deletarUsuarioApi(id);
+            await operacao(id);
             await fetchUsuarios(page, search, statusFilter);
         } catch (error) {
             setLoading(false);
-            console.error("🔴 Erro ao deletar usuário no Hook:", error);
             throw error;
         }
     };
@@ -163,6 +163,8 @@ export function useUsuarios() {
         buscarUsuarioPorId,
         criarUsuario,
         atualizarUsuario,
-        deletarUsuario
+        inativarUsuario: id => alterarStatusUsuario(id, inativarUsuarioApi),
+        reativarUsuario: id => alterarStatusUsuario(id, reativarUsuarioApi),
+        deletarUsuario: id => alterarStatusUsuario(id, inativarUsuarioApi)
     };
 }

@@ -133,7 +133,10 @@ export function useUsuarios() {
             return resultado;
         } catch (error) {
             setLoading(false);
-            console.error("🔴 Erro ao atualizar usuário no Hook:", error);
+            // A tela trata respostas 403 com uma mensagem amigável.
+            if (error.response?.status !== 403) {
+                console.error("🔴 Erro ao atualizar usuário no Hook:", error);
+            }
             throw error;
         }
     };
